@@ -48,30 +48,78 @@ body::before { display: none; }
 .operation {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(235px, 18%);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     gap: 16px;
     align-items: start;
 }
 .operation #dashboard-container, .operation .kpi-layout { display: contents; }
+/* Tarjetas flexibles: crecen según su contenido y bajan de fila cuando no caben */
 .operation .kpi-grid {
     grid-area: 1 / 1;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
 }
-.operation .kpi-objetivo { grid-area: 1 / 2 / span 2; min-height: 0; }
-.operation .kpi-card { min-width: 0; padding: 16px; }
+.operation .kpi-grid > .kpi-card { flex: 1 1 190px; }
+.operation .kpi-grid > .kpi-card:nth-child(2) { flex: 1.6 1 280px; }   /* Espera por entidad: 3 cifras */
+.operation .kpi-lateral { grid-area: 1 / 2 / span 3; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.operation .kpi-objetivo { min-height: 0; }
+
+/* Tiempos de espera (debajo del objetivo) */
+.kpi-tiempos { gap: 10px; }
+.tiempo-fila { display: flex; flex-direction: column; gap: 2px; }
+.tiempo-valor { font-size: 36px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tiempo-vacio { font-size: 18px; }
+.operation .kpi-horas { grid-area: 2 / 1; }
+
+/* Llamadas por hora (barras apiladas) */
+.kpi-horas { gap: 4px; }
+.horas-leyenda { font-size: 12px; color: var(--ta-suave); align-items: center; }
+.horas-graf { display: flex; gap: 6px; }
+.hora { flex: 1; min-width: 0; display: grid; grid-template-rows: 96px auto; text-align: center; }
+.hora-area {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-top: 20px;                 /* espacio para el número sobre la barra más alta */
+    border-bottom: 1px solid var(--ta-borde);
+}
+.hora-barra {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;    /* contestadas abajo, abandonadas arriba */
+    width: 72%;
+    max-width: 48px;
+    min-height: 3px;
+    transition: height 0.4s ease;
+}
+.hora-barra i { display: block; flex-basis: 0; min-height: 0; }
+.hora-barra i:last-child { border-radius: 6px 6px 0 0; }
+.hora-barra .tono-success { background: var(--ta-success); }
+.hora-barra .tono-info    { background: var(--ta-info); }
+.hora-barra .tono-error   { background: var(--ta-error); }
+.hora-barra b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 2px;
+    color: var(--ta-texto); font-size: 16px; font-weight: 700; }
+.hora-h { color: var(--ta-suave); font-size: 13px; font-weight: 600; margin-top: 2px; }
+.hora.pico .hora-barra b, .hora.pico .hora-h { color: #8098f9; }
+.hora.actual .hora-h { color: var(--ta-texto); text-decoration: underline; text-underline-offset: 3px; }
+.hora.futura .hora-h { opacity: 0.4; }
+.operation .kpi-card { min-width: 0; padding: 14px 16px; }
 .operation .kpi-leyenda { flex-wrap: wrap; row-gap: 5px; }
 .operation .kpi-split { display: flex; justify-content: space-between; flex-wrap: wrap; }
 .operation .kpi-valor-md { font-size: clamp(22px, 2vw, 32px); }
 .operation .kpi-valor { font-size: clamp(30px, 3vw, 44px); }
 .operation .kpi-label, .operation .kpi-mini-label { overflow-wrap: anywhere; }
 
+/* Dos columnas independientes: cada tabla sube hasta la anterior de su columna, sin huecos */
 .operation-tables {
-    grid-area: 2 / 1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    grid-area: 3 / 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
     gap: 16px;
 }
+.tabla-col { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .operation-table {
     background: var(--ta-card);
     border: 1px solid var(--ta-borde);
@@ -179,7 +227,7 @@ body::before { display: none; }
 
 @media (max-width: 1180px) {
     .operation { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
-    .operation .kpi-grid, .operation .kpi-objetivo, .operation-tables { grid-area: auto; }
+    .operation .kpi-grid, .operation .kpi-lateral, .operation .kpi-horas, .operation-tables { grid-area: auto; }
 }
 @media (max-width: 760px) {
     body { padding: 0 12px 18px; }

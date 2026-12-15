@@ -614,6 +614,7 @@
     <main class="operation">
         <div id="dashboard-container" class="dashboard-container"></div>
         <section class="operation-tables" aria-label="Llamadas en tiempo real">
+          <div class="tabla-col">
             <article class="operation-table">
                 <h3 id="heading-current">Llamadas en curso</h3>
                 <div class="table-scroll" tabindex="0" aria-labelledby="heading-current">
@@ -624,10 +625,6 @@
                 </div>
             </article>
             <article class="operation-table">
-                <h3 id="heading-agents">Llamadas por agente</h3>
-                <div class="table-scroll" id="current_call" tabindex="0" aria-labelledby="heading-agents"></div>
-            </article>
-            <article class="operation-table">
                 <h3 id="heading-waiting">Llamadas en espera</h3>
                 <div class="table-scroll" tabindex="0" aria-labelledby="heading-waiting">
                     <table id="waitCallsTable">
@@ -636,10 +633,17 @@
                     </table>
                 </div>
             </article>
+          </div>
+          <div class="tabla-col">
+            <article class="operation-table">
+                <h3 id="heading-agents">Llamadas por agente</h3>
+                <div class="table-scroll" id="current_call" tabindex="0" aria-labelledby="heading-agents"></div>
+            </article>
             <article class="operation-table">
                 <h3 id="heading-summary">Resumen de llamadas</h3>
                 <div class="table-scroll" id="report-container" tabindex="0" aria-labelledby="heading-summary"></div>
             </article>
+          </div>
         </section>
     </main>
 
