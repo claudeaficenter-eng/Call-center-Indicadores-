@@ -1,0 +1,162 @@
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      background-color: #2c2f36; /* Fondo oscuro */
+  }
+  
+  /* Fondo con imagen y opacidad */
+  body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('image/Afi.png'); /* Ruta de la imagen ajustada */
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1; /* Ajusta la opacidad según lo desees */
+      z-index: -1; /* Coloca la imagen detrás del contenido */
+  }
+
+  h2 {
+      text-align: center;
+      color: #007bff;
+      font-size: 2rem;
+      margin-top: 20px;
+      margin-bottom: 10px; /* Mejor espaciado */
+      font-weight: 600;
+  }
+
+  /* Dashboard */
+  .dashboard-container {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: nowrap; /* Aseguramos que quede en una sola línea */
+      align-items: center;
+      padding: 10px;
+      width: 90%;
+      margin: 20px auto;
+      background-color: #2c2f36;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Sombra suave */
+  }
+
+  .dashboard-box {
+      flex: 1 1 calc(18% - 10px); /* Tamaño más pequeño y flexible */
+      text-align: center;
+      background-color: #3a3f47; /* Color ligeramente más claro */
+      padding: 10px;
+      margin: 5px;
+      border-radius: 10px;
+      color: #fff;
+      transition: transform 0.3s, box-shadow 0.3s; /* Transición suave */
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Sombra para cada box */
+  }
+
+  .dashboard-box:hover {
+      transform: translateY(-5px); /* Efecto hover ligero */
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); /* Sombra más fuerte */
+  }
+
+  .dashboard-box h3 {
+      margin: 0;
+      font-size: 1rem; /* Tamaño de fuente más pequeño */
+      font-weight: 500;
+      margin-bottom: 8px;
+  }
+
+  .dashboard-box p {
+      margin: 5px 0 8px 0;
+      font-size: 1.4rem; /* Tamaño de fuente más pequeño */
+      font-weight: 600;
+  }
+
+  .dashboard-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: #aaa;
+  }
+
+  /* Tablas */
+  table {
+      width: 90%;
+      margin: 30px auto;
+      border-collapse: collapse;
+      background-color: #3a3f47; /* Mismo color que los cuadros del dashboard */
+      color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      text-align: left;
+  }
+
+  th, td {
+      padding: 15px;
+      border-bottom: 1px solid #444; /* Borde más oscuro */
+  }
+
+  th {
+      background-color: #007bff; /* Azul más limpio */
+      color: white;
+      font-weight: 600;
+  }
+
+  td {
+      font-weight: 400;
+  }
+
+  tr:nth-child(even) {
+      background-color: #2c2f36; /* Alternar filas */
+  }
+
+  tr:hover {
+      background-color: #1f2229; /* Efecto hover */
+      cursor: pointer;
+  }
+
+  .no-results {
+      text-align: center;
+      font-size: 1.2rem;
+      margin-top: 20px;
+      color: #dc3545;
+  }
+
+  footer {
+      text-align: center;
+      padding: 20px;
+      background-color: #3a3f47; /* Igual que el dashboard */
+      color: white;
+      font-size: 0.9rem;
+      margin-top: 20px;
+  }
+
+  /* Estilos responsivos */
+  @media (max-width: 768px) {
+      .dashboard-container {
+          flex-direction: column; /* Cambia a columnas en pantallas pequeñas */
+      }
+
+      .dashboard-box {
+          flex: 1;
+          margin-bottom: 15px;
+      }
+
+      table {
+          width: 100%;
+      }
+
+      th, td {
+          padding: 10px;
+      }
+
+      h2 {
+          font-size: 1.5rem;
+      }
+  }
+  /* Fuentes personalizadas de Google Fonts */
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+        

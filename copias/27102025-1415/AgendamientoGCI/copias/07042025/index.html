@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reporte de Agendadores y Entidades</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .table-container {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #e0e0e0;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Reporte Diario de Citas</h2>
+
+  <div class="container">
+    <div class="table-container">
+      <h3>Citas por Agendador</h3>
+      <table id="tablaAgendadores">
+        <thead>
+          <tr>
+            <th>Agendador</th>
+            <th>Total de Citas</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="table-container">
+      <h3>Citas por Entidad</h3>
+      <table id="tablaEntidades">
+        <thead>
+          <tr>
+            <th>Entidad</th>
+            <th>Total de Citas</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Cargar tabla de agendadores
+    fetch('agendadores.php')
+      .then(response => response.json())
+      .then(data => {
+        const tbody = document.querySelector('#tablaAgendadores tbody');
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${row.AGENDADOR}</td><td>${row.TOTAL_CITAS}</td>`;
+          tbody.appendChild(tr);
+        });
+      });
+
+    // Cargar tabla de entidades
+    fetch('entidades.php')
+  .then(response => response.json())
+  .then(data => {
+    const tbody = document.querySelector('#tablaEntidades tbody');
+    data.datos.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${row.ENTIDAD}</td><td>${row.TOTAL_CITAS}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+  </script>
+
+</body>
+</html>

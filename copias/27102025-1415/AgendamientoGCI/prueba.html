@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>AGENDAMIENTO GCI</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+        .card-custom {
+            background-color: #d0e3f5;
+            border: 1px solid #b0c4de;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4 text-center">
+        <h1 class="text-primary mb-4">AGENDAMIENTO GCI</h1>
+
+        <!-- Total agendado -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-4">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3 id="total_agendado">0</h3>
+                        <p>Total Agendado Hoy</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla por Gestor -->
+        <div class="table-responsive mb-4">
+            <h4 class="text-secondary">Agendamiento por Gestor</h4>
+            <table id="tabla_gestor" class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Agendador</th>
+                        <th>Total Citas</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- Tabla por Entidad -->
+        <div class="table-responsive">
+            <h4 class="text-secondary">Agendamiento por Entidad</h4>
+            <table id="tabla_entidad" class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Entidad</th>
+                        <th>Total Citas</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

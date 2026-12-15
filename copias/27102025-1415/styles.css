@@ -1,0 +1,262 @@
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@200..900&family=Oswald:wght@200..700&display=swap');
+/* Reset básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #1e2a38;
+    color: #3a3e3f;
+    padding: 20px;
+    background-image: url('Afi.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-blend-mode: multiply;
+    font-size: 15px;
+}
+
+/* Capa oscura adicional sobre la imagen */
+body::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+}
+.img_logo{
+    width: 60px;
+    position: relative;
+}
+.title{
+    display: flex;
+    justify-content: center;
+    column-gap: 5px;
+    margin-top: -40px;
+    position: relative;
+}
+.slogan{
+    margin-top: -25px;
+    text-align: center;
+    letter-spacing: 8px;
+    color:#06e4f1;
+    font-size: 10px;
+    
+
+}
+
+/* Títulos principales */
+h1 {
+    text-align: center;
+    margin-bottom: 18px;
+    color: #ecf0f1;
+    font-size: 40px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: "Oswald", sans-serif;
+    font-optical-sizing: auto;
+    font-size: 45px;
+    margin-top: -7px !important;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #ecf0f1;
+    font-size: 24px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: "Oswald", sans-serif;
+    font-optical-sizing: auto;
+    
+    
+}
+.fa-headphones{
+    color: #c0bebe;
+}
+
+
+/* Dashboard Box Mejorado */
+.dashboard-container {
+    display: flex;
+    justify-content: center;
+    column-gap: 80px;
+    margin-bottom: 30px;
+    margin-top: 35px;
+    
+}
+
+.dashboard-box {
+    background-color: rgba(44, 62, 80, 0.9);
+    border-radius: 12px;
+    padding: 20px;
+    width: 180px;
+    text-align: center;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease;
+}
+
+
+
+.dashboard-box h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: #ffff;
+    
+    font-optical-sizing: auto;
+}
+
+.dashboard-box p {
+    font-size: 35px;
+    color: #06e4f1;
+    margin: 0;
+}
+
+.container_2{
+    display: flex !important;
+    justify-content: space-between !important;
+    margin-top: -15px;
+}
+.container_1{
+    width: 49%;
+}
+
+/* Alerta */
+.alerta {
+    animation: parpadeoNormalRojo 1s infinite ease-in-out;
+    background-color: rgba(44, 62, 80, 0.9);
+    color: #ffffff !important;
+    box-shadow: 0 0 20px rgba(231, 76, 60, 0.6), 0 0 40px rgba(231, 76, 60, 0.3);
+}
+
+@keyframes parpadeoNormalRojo {
+    0%, 100% {
+        background-color: rgba(44, 62, 80, 0.9);
+    }
+    50% {
+        background-color: #e74c3c;
+    }
+}
+.table-container_1{
+    width: 100% !important;
+}
+.table-container_2{
+    width: 100% !important;
+}
+.current_prueba{
+    display: flex;
+    justify-content: space-between;
+}
+.curren_call{
+    width: 49% !important;
+}
+
+/* Tablas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    background-color: rgba(44, 62, 80, 0.9);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+table th,
+table td {
+    padding: 5px;
+    border: none;
+    color: #ecf0f1;
+    text-align: center;
+}
+
+table th {
+    background-color: #34495e;
+    font-size: 18px;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+table td {
+    color: #c0bebe;
+}
+
+table tr {
+    transition: background-color 0.2s ease;
+}
+
+table tr:hover {
+    background-color: #3b5998;
+}
+
+table tr:nth-child(even) {
+    background-color: #273746;
+}
+#callsTable th:nth-child(-n+2){
+    text-align: left;
+
+}
+#callsTable td:nth-child(-n+2){
+    text-align: left;
+
+}
+.call_resumen th:nth-child(-n+1){
+    text-align: left;
+}
+
+.call_resumen td:nth-child(-n+1){
+    text-align: left;
+}
+
+.table-call_agent th:nth-child(-n+2){
+    text-align: left;
+}
+.table-call_agent td:nth-child(-n+2){
+    text-align: left;
+}
+tr{
+    padding-left: 5px;
+}
+
+.reloj{
+    color: aqua;
+    font-size: 25px;
+    font-weight: 400;
+    
+
+}
+/* Mensaje de no resultados */
+.no-results {
+    color: #e74c3c;
+    text-align: center;
+    font-size: 18px;
+    margin-top: 20px;
+}
+
+/* Flexbox para las tablas de llamadas */
+.container {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.current_call, .call_wait {
+    width: 49%;
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+.icon-button {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 24px;
+    color: #ecf0f1;
+    text-decoration: none;
+}

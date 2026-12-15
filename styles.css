@@ -1,0 +1,534 @@
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@200..900&family=Oswald:wght@200..700&display=swap');
+/* Reset básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #2c3e50;
+    color: #3a3e3f;
+    padding: 20px;
+    background-image: url('Afi.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-blend-mode: multiply;
+    font-size: 15px;
+}
+
+/* Capa oscura adicional sobre la imagen */
+body::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.35);
+    z-index: -1;
+}
+.img_logo{
+    width: 60px;
+    position: relative;
+}
+.title{
+    display: flex;
+    justify-content: center;
+    column-gap: 5px;
+    margin-top: -40px;
+    position: relative;
+}
+.slogan{
+    margin-top: -25px;
+    text-align: center;
+    letter-spacing: 8px;
+    color:#06e4f1;
+    font-size: 10px;
+
+    
+
+}
+/*estilos para el visual de llamadas en curso para EMCALI*/
+.badge-emcali{
+    display:inline-flex;
+    align-items:center;
+    font-size:12px;
+    font-weight:bold;
+    color:#2E86C1;
+    margin-right:4px;
+}
+
+.badge-emcali::before{
+    content:"";
+    width:10px;
+    height:10px;
+    background:#2E86C1;
+    display:inline-block;
+    margin-right:5px;
+    border-radius:2px;
+}
+/*-------fin de visual de llamadas en curso para emcali*/
+
+
+.btn-detalle{
+    width: 190px;
+    height: 28px;
+    border-radius: 6px;
+    padding: 3px;
+    color: #ecf0f1;
+    background: #2e86c1;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.btn-detalle:hover{
+    background:#3498db;
+}
+.startup-overlay{
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(8, 15, 26, 0.94);
+    cursor: pointer;
+}
+
+.startup-overlay-content{
+    max-width: 680px;
+    padding: 34px 40px;
+    border: 1px solid rgba(6, 228, 241, 0.35);
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(52, 73, 94, 0.95), rgba(24, 35, 48, 0.95));
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    text-align: center;
+}
+
+.startup-overlay-content h2{
+    margin-bottom: 14px;
+}
+
+.startup-overlay-content p{
+    color: #cfeaf0;
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+
+/* Títulos principales */
+h1 {
+    text-align: center;
+    margin-bottom: 18px;
+    color: #ecf0f1;
+    font-size: 40px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: "Oswald", sans-serif;
+    font-optical-sizing: auto;
+    font-size: 45px;
+    margin-top: -7px !important;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #ecf0f1;
+    font-size: 24px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: "Oswald", sans-serif;
+    font-optical-sizing: auto;
+    
+    
+}
+.fa-headphones{
+    color: #c0bebe;
+}
+
+
+/* Dashboard Box Mejorado */
+.dashboard-box-container {
+    display: flex;
+    column-gap: 50px;
+    justify-content: center;
+    margin-bottom: 30px;
+    margin-top: 35px;
+    
+}
+
+.dashboard-box {
+    background: linear-gradient(145deg,#34495e,#2c3e50);
+    border-radius: 12px;
+    padding: 20px;
+    width: 200px;
+    text-align: center;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    
+}
+
+.dashboard-box:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 12px 22px rgba(0,0,0,0.35);
+}
+/* Espacio adicional para separar los grupos de tarjetas del dashboard */
+/*.dashboard-box:nth-child(4) {
+    margin-left: 80px;
+}*/
+
+
+
+.dashboard-box i {
+    font-size: 28px;
+    color: #06e4f1;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.dashboard-box h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+    color: #ffff;
+    
+    font-optical-sizing: auto;
+}
+
+.dashboard-box p {
+    font-size: 52px;
+    color: #06e4f1;
+    margin: 0;
+    font-weight: 700;
+}
+
+.container_2{
+    display: flex !important;
+    justify-content: space-between !important;
+    margin-top: -15px;
+}
+.container_1{
+    width: 49%;
+}
+
+/* Alerta */
+.alerta {
+    animation: parpadeoNormalRojo 1s infinite ease-in-out;
+    background-color: rgba(44, 62, 80, 0.9);
+    color: #ffffff !important;
+    box-shadow: 0 0 20px rgba(231, 76, 60, 0.6), 0 0 40px rgba(231, 76, 60, 0.3);
+}
+
+@keyframes parpadeoNormalRojo {
+    0%, 100% {
+        background-color: rgba(44, 62, 80, 0.9);
+    }
+    50% {
+        background-color: #e74c3c;
+    }
+}
+.table-container_1{
+    width: 100% !important;
+}
+.table-container_2{
+    width: 100% !important;
+}
+.current_prueba{
+    display: flex;
+    justify-content: space-between;
+}
+.curren_call{
+    width: 49% !important;
+}
+
+/* Tablas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    background: rgba(44, 62, 80, 0.95);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
+
+table th,
+table td {
+    padding: 5px;
+    border: none;
+    color: #c0bebe;
+    text-align: center;
+}
+
+table th {
+    background: #174869;
+    font-size: 16px;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+table td {
+    color: #c0bebe;
+    font-weight: 500;
+}
+
+table tr {
+    transition: background-color 0.2s ease;
+}
+
+table tr:hover {
+    background-color: rgba(46,134,193,0.35);
+}
+
+table tr:nth-child(even) {
+    background-color: #273746;
+}
+#callsTable th:nth-child(-n+2){
+    text-align: left;
+
+}
+#callsTable td:nth-child(-n+2){
+    text-align: left;
+
+}
+.call_resumen th:nth-child(-n+1){
+    text-align: left;
+}
+
+.call_resumen td:nth-child(-n+1){
+    text-align: left;
+}
+
+.table-call_agent th:nth-child(-n+2){
+    text-align: left;
+}
+.table-call_agent td:nth-child(-n+2){
+    text-align: left;
+}
+tr{
+    padding-left: 5px;
+}
+
+.reloj{
+    color:#06e4f1;
+    font-size:28px;
+    font-weight:600;
+    letter-spacing:2px;
+    
+
+}
+/* Mensaje de no resultados */
+.no-results {
+    color: #e74c3c;
+    text-align: center;
+    font-size: 18px;
+    margin-top: 20px;
+}
+
+/* Flexbox para las tablas de llamadas */
+.container {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.current_call, .call_wait {
+    width: 49%;
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+/* =========================================================
+   KPIs estilo TailAdmin (sin framework)
+   ========================================================= */
+:root {
+    --ta-card: #1a2231;
+    --ta-card-2: #1d2939;
+    --ta-borde: #2a3546;
+    --ta-texto: #f2f4f7;
+    --ta-suave: #98a2b3;
+    --ta-brand: #465fff;
+    --ta-success: #12b76a;
+    --ta-error: #f04438;
+    --ta-warning: #f79009;
+    --ta-info: #0ba5ec;
+}
+
+/* 4 tarjetas a la izquierda + panel de objetivo alto a la derecha */
+.kpi-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+    align-items: start;
+    margin: 28px 0 26px;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1.6fr 1fr 1fr;
+    gap: 16px;
+}
+
+.kpi-card {
+    background: var(--ta-card);
+    border: 1px solid var(--ta-borde);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.3);
+}
+
+.kpi-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.kpi-label {
+    color: var(--ta-suave);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+}
+
+.kpi-valor {
+    color: var(--ta-texto);
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.kpi-valor-md {
+    display: block;
+    color: var(--ta-texto);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.kpi-foot {
+    color: var(--ta-suave);
+    font-size: 13px;
+    border-top: 1px solid var(--ta-borde);
+    padding-top: 10px;
+    margin-top: auto;
+}
+.kpi-foot strong { color: var(--ta-texto); font-weight: 600; }
+
+.kpi-leyenda { display: flex; gap: 12px; }
+.kpi-leyenda span { display: inline-flex; align-items: center; gap: 5px; }
+
+.kpi-split {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.kpi-mini-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ta-suave);
+    font-size: 13px;
+}
+
+.punto { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+/* Barra de progreso / barra dividida */
+.kpi-meter {
+    display: flex;
+    height: 10px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--ta-card-2);
+}
+.kpi-meter span { display: block; height: 100%; transition: width 0.4s ease; }
+
+/* Pastillas de estado */
+.kpi-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.pill-success { background: rgba(18, 183, 106, 0.15); color: var(--ta-success); }
+.pill-warning { background: rgba(247, 144, 9, 0.15);  color: var(--ta-warning); }
+.pill-error   { background: rgba(240, 68, 56, 0.15);  color: var(--ta-error); }
+.pill-info    { background: rgba(11, 165, 236, 0.15); color: var(--ta-info); }
+.pill-brand   { background: rgba(70, 95, 255, 0.18);  color: #8098f9; }
+
+/* Tonos */
+.kpi-icon.tono-brand { background: rgba(70, 95, 255, 0.15);  color: var(--ta-brand); }
+.kpi-icon.tono-error { background: rgba(240, 68, 56, 0.15);  color: var(--ta-error); }
+.punto.tono-success, .kpi-meter .tono-success { background: var(--ta-success); }
+.punto.tono-warning, .kpi-meter .tono-warning { background: var(--ta-warning); }
+.punto.tono-error,   .kpi-meter .tono-error   { background: var(--ta-error); }
+.punto.tono-brand,   .kpi-meter .tono-brand   { background: var(--ta-brand); }
+.punto.tono-info,    .kpi-meter .tono-info    { background: var(--ta-info); }
+.txt-success { color: var(--ta-success) !important; }
+.txt-warning { color: var(--ta-warning) !important; }
+.txt-error   { color: var(--ta-error) !important; }
+
+/* Panel de objetivo */
+.kpi-objetivo { min-height: 100%; gap: 10px; }
+
+.kpi-gauge { width: 100%; max-width: 260px; margin: 4px auto 0; display: block; }
+.kpi-gauge path { fill: none; stroke-width: 11; stroke-linecap: round; }
+.gauge-fondo { stroke: var(--ta-card-2); }
+.gauge-valor { transition: stroke-dasharray 0.5s ease; }
+.gauge-valor.tono-success { stroke: var(--ta-success); }
+.gauge-valor.tono-warning { stroke: var(--ta-warning); }
+.gauge-valor.tono-error   { stroke: var(--ta-error); }
+.gauge-meta { stroke: var(--ta-texto); stroke-width: 2.5; stroke-linecap: round; }
+.gauge-num { fill: var(--ta-texto); font-size: 20px; font-weight: 700; font-family: 'Outfit', sans-serif; }
+.gauge-sub { fill: var(--ta-suave); font-size: 7px; font-family: 'Outfit', sans-serif; }
+
+.kpi-obj-estado { text-align: center; font-weight: 600; font-size: 15px; }
+.kpi-obj-txt { text-align: center; color: var(--ta-suave); font-size: 13px; margin: 0; }
+.kpi-obj-txt strong { color: var(--ta-texto); }
+
+.kpi-obj-filas { border-top: 1px solid var(--ta-borde); padding-top: 10px; display: grid; gap: 8px; }
+.kpi-obj-filas div { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.kpi-obj-filas span { display: inline-flex; align-items: center; gap: 6px; color: var(--ta-suave); }
+.kpi-obj-filas strong { color: var(--ta-texto); font-size: 16px; }
+
+/* Alerta: borde rojo pulsante, sin pintar toda la tarjeta */
+.kpi-card.kpi-alerta {
+    border-color: var(--ta-error);
+    animation: kpiPulso 1.2s infinite ease-in-out;
+}
+@keyframes kpiPulso {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(240, 68, 56, 0.0); }
+    50%      { box-shadow: 0 0 0 4px rgba(240, 68, 56, 0.35), 0 0 24px rgba(240, 68, 56, 0.35); }
+}
+
+.icon-button {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 24px;
+    color: #ecf0f1;
+    text-decoration: none;
+}
