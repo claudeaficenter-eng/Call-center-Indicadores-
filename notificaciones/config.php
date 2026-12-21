@@ -11,22 +11,26 @@ $DB = [
     'name' => 'call_center',
 ];
 
-// Niveles de carga de la cola (llamadas en espera o minutos que lleva la más antigua).
-$NIVELES = [
-    1 => ['espera' => 3, 'minutos' => 3],
-    2 => ['espera' => 6, 'minutos' => 8],
+// Aviso automático: cuando hay estas llamadas en espera (o más), se avisa a los gestores
+// de la lista que NO están logueados en Issabel. Se repite cada 2 minutos mientras siga igual.
+$ALERTA_ESPERA = 7;
+
+// Gestores que reciben el aviso, por número de agente de Issabel (los de la tabla "Llamadas por agente").
+//   pc: nombre del equipo, el que muestra el comando `hostname` en ese PC. Vacío = todavía sin PC asignado.
+$AGENTES = [
+    '1106' => ['nombre' => 'Viviana', 'pc' => 'ASUS'],             // PRUEBA: su PC real es DESKTOP-K4557JG
+    '1107' => ['nombre' => 'Dayana',  'pc' => ''],
+    '1109' => ['nombre' => 'Luna',    'pc' => 'modulo4'],          // "LINA" en la lista de PCs: confirmar que es Luna
+    '1112' => ['nombre' => 'Karen',   'pc' => 'DESKTOP-LEF610L'],
+    '1127' => ['nombre' => 'Yorleny', 'pc' => ''],
+    '1136' => ['nombre' => 'Kelly',   'pc' => 'DESKTOP-NPANO38'],
+    '1138' => ['nombre' => 'Jessica', 'pc' => ''],
+    '1139' => ['nombre' => 'Luis',    'pc' => 'DESKTOP-OFKK9C8'],
 ];
 
-// Agentes del piloto, por número de agente de Issabel.
-//   nivel: desde qué nivel de carga se le avisa.
-//   tolerancia_pausa: minutos en pausa antes de avisarle (0 = avisar de una).
-//   pc: nombre del equipo (hostname). Pendiente.
-$AGENTES = [
-    '1136' => ['nombre' => 'Kelly',  'rol' => 'fija',     'nivel' => 1, 'tolerancia_pausa' => 10, 'pc' => 'DESKTOP-NPANO38'],
-    '1109' => ['nombre' => 'Luna',   'rol' => 'fija',     'nivel' => 1, 'tolerancia_pausa' => 10, 'pc' => ''],
-    '1112' => ['nombre' => 'Karen',  'rol' => 'parcial',  'nivel' => 2, 'tolerancia_pausa' => 5,  'pc' => 'DESKTOP-LEF610L'],
-    '1139' => ['nombre' => 'Luis',   'rol' => 'comodin',  'nivel' => 1, 'tolerancia_pausa' => 0,  'pc' => ''],
-];
+// Avisos manuales del administrador: se guardan en SQLite (la BD de Issabel no se toca).
+$AVISOS_DB = __DIR__ . '/datos/avisos.sqlite';
+$AVISOS_VIGENCIA_MIN = 10;   // un PC que se prende tarde solo recibe los avisos de los últimos N minutos
 
 // Adónde lleva la notificación al hacer clic.
 $URL_CONSOLA = 'https://192.168.1.150';

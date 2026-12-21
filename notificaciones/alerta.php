@@ -18,10 +18,8 @@ try {
     $maxMin = intdiv((int)$cola['max_seg'], 60);
     if (isset($_GET['simular'])) $espera = (int)$_GET['simular']; // solo para pruebas del piloto
 
-    $nivel = 0;
-    foreach ($NIVELES as $n => $umbral) {
-        if ($espera >= $umbral['espera'] || $maxMin >= $umbral['minutos']) $nivel = $n;
-    }
+    // nivel 2 = cola en alerta (el PC lo muestra en rojo); 0 = normal.
+    $nivel = $espera >= $ALERTA_ESPERA ? 2 : 0;
 
     // Qué agentes pedir.
     $pedidos = array_keys($AGENTES);
@@ -48,7 +46,7 @@ try {
               WHERE p.id_agent = a.id AND p.id_break IS NOT NULL AND p.datetime_end IS NULL
                 AND p.datetime_init >= CURDATE()) AS pausa_min,
             EXISTS (SELECT 1 FROM current_call_entry c WHERE c.id_agent = a.id) AS en_llamada
-        FROM agent a WHERE a.number IN ($lista)");
+        FROM agent a WHERE a.number IN ($lista) AND a.estatus = 'A'");  // solo activos: Issabel guarda agentes dados de baja con el mismo número
 
     $salida = [];
     while ($r = $res->fetch_assoc()) {
@@ -58,17 +56,13 @@ try {
         elseif ($r['pausa'])          $estado = 'en pausa';
         else                          $estado = 'disponible';
 
-        $notificar = $nivel > 0 && $nivel >= $cfg['nivel'] && (
-            $estado === 'deslogueado' ||
-            ($estado === 'en pausa' && (int)$r['pausa_min'] >= $cfg['tolerancia_pausa'])
-        );
+        // Solo a los que no están logueados (los que están en pausa no reciben aviso automático).
+        $notificar = $nivel > 0 && $estado === 'deslogueado';
 
         $titulo = $mensaje = $detalle = null;
         if ($notificar) {
-            $titulo = ($nivel >= 2 ? '🚨' : '⚠️') . " $espera llamada" . ($espera === 1 ? '' : 's') . ' en espera';
-            $mensaje = $estado === 'deslogueado'
-                ? "{$cfg['nombre']}, logueate en Issabel 📞"
-                : "{$cfg['nombre']}, sal de {$r['pausa']} ({$r['pausa_min']} min) y ponte disponible 📞";
+            $titulo = "🚨 $espera llamadas en espera";
+            $mensaje = "{$cfg['nombre']}, logueate en Issabel 📞";
             $detalle = $maxMin < 1 ? 'Acaban de entrar' : "La más antigua lleva $maxMin min esperando";
         }
 
@@ -85,11 +79,34 @@ try {
         ];
     }
 
+    // Avisos manuales del administrador para este agente (o para todos), posteriores a ?ultimo=ID.
+    // Va aparte: si SQLite falla, el aviso de login sigue funcionando.
+    $avisos = [];
+    if (count($pedidos) === 1) {
+        try {
+            require_once __DIR__ . '/avisos_db.php';
+            $q = avisosDb($AVISOS_DB)->prepare('SELECT id, agente, mensaje, creado_en FROM avisos
+                WHERE id > ? AND creado_en >= ? AND (agente IS NULL OR agente = ?) ORDER BY id');
+            $q->execute([(int)($_GET['ultimo'] ?? 0), date('Y-m-d H:i:s', time() - 60 * $AVISOS_VIGENCIA_MIN), reset($pedidos)]);
+            foreach ($q as $a) {
+                $avisos[] = [
+                    'id' => (int)$a['id'],
+                    'titulo' => '📢 Mensaje de coordinación',
+                    'mensaje' => $a['mensaje'],
+                    'detalle' => 'Enviado a las ' . substr($a['creado_en'], 11, 5) . ($a['agente'] === null ? ' · para todos' : ''),
+                ];
+            }
+        } catch (Throwable $e) {
+            error_log('alerta.php avisos: ' . $e->getMessage());
+        }
+    }
+
     echo json_encode([
         'hora' => date('H:i:s'),
         'cola' => ['espera' => $espera, 'max_min' => $maxMin, 'nivel' => $nivel],
         'url' => $URL_CONSOLA,
         'agentes' => $salida,
+        'avisos' => $avisos,
     ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
 } catch (Throwable $e) {
     http_response_code(500);

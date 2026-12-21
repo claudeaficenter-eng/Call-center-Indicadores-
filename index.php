@@ -239,6 +239,9 @@
                 pendingArlAlert = false;
                 alertAudio.currentTime = 0;
                 alertAudio.play()
+                    .then(function () {
+                        console.log("Alarma sonando");
+                    })
                     .catch(function (error) {
                         isArlAlertPlaying = false;
                         pendingArlAlert = arlAlertActive;
@@ -270,18 +273,29 @@
 
             function checkArlAlert() {
                 const arlBox = document.querySelector('[data-alerta-arl]');
+                const totalBox = document.querySelector('[data-alerta-total]');
 
-                if (!arlBox) {
+                if (!arlBox && !totalBox) {
                     return;
                 }
 
-                const arlCount = parseInt(arlBox.getAttribute('data-alerta-arl'), 10) || 0;
-                const shouldStartAlert = arlCount > ARL_ALERT_START_THRESHOLD;
-                const shouldStopAlert = arlCount <= ARL_ALERT_STOP_THRESHOLD;
+                // Suena con más de 2 llamadas de ARL en espera o con el total en espera desde ALARMA_ESPERA (dashboard_data.php).
+                const arlCount = arlBox ? (parseInt(arlBox.getAttribute('data-alerta-arl'), 10) || 0) : 0;
+                const totalCount = totalBox ? (parseInt(totalBox.getAttribute('data-alerta-total'), 10) || 0) : 0;
+                let totalDesde = totalBox ? (parseInt(totalBox.getAttribute('data-alarma-desde'), 10) || 7) : 7;
+                // Para probar la alarma sin esperar la cola: index.php?prueba_alarma=1 (suena desde 1 llamada en espera).
+                const pruebaAlarma = parseInt(new URLSearchParams(location.search).get('prueba_alarma'), 10);
+                if (pruebaAlarma > 0) { totalDesde = pruebaAlarma; }
+                const shouldStartAlert = arlCount > ARL_ALERT_START_THRESHOLD || totalCount >= totalDesde;
+                const shouldStopAlert = arlCount <= ARL_ALERT_STOP_THRESHOLD && totalCount < totalDesde;
 
-                if (shouldStartAlert && !arlAlertActive) {
+                if (shouldStartAlert) {
+                    // Cada segundo: si debe sonar y no está sonando (p. ej. se habilitó el sonido después
+                    // de que la cola llegó al límite, o el TV despertó), se arranca otra vez.
                     arlAlertActive = true;
-                    playArlAlert();
+                    if (audioUnlocked && !isArlAlertPlaying && !startupSoundPlaying) {
+                        playArlAlert();
+                    }
                     return;
                 }
 
@@ -322,7 +336,7 @@
                                 callsTable.append(`
                                 <tr>
                                     <td>${call.Cola}</td>
-                                    <td>${call.Agente}</td>
+                                    <td><span class="agente"><img class="avatar" src="${call.Avatar}" alt=""><span>${call.Agente}</span></span></td>
                                     <td>${call.Hora_Inicio}</td>
                                     <td>${call.Tiempo}</td>
                                     <td>${numeroMostrar}</td>
@@ -444,13 +458,11 @@
                 updateCalls();
                 updateWaitCalls();
                 updateDashboard();
-                updateReportes();
                 pollingStarted = true;
 
                 setInterval(updateCalls, 1000);
                 setInterval(updateWaitCalls, 1000);
                 setInterval(updateDashboard, 1000);
-                setInterval(updateReportes, 1000);
             }
 
             async function initAudio(forceStartupSound, allowPartialUnlock) {
@@ -579,7 +591,7 @@
     <?php endif; ?>
 </head>
 
-<body>
+<body class="<?= $vistaIndicadores ? 'vista-indicadores' : 'vista-vivo' ?>">
     <header class="app-nav">
         <div class="app-brand">
             <img src="image/Icono_callcenter.png" alt="">
@@ -588,6 +600,7 @@
         <nav class="app-links" aria-label="Vista del call center">
             <a href="index.php" <?= !$vistaIndicadores ? 'aria-current="page"' : '' ?>>En vivo</a>
             <a href="index.php?vista=indicadores" <?= $vistaIndicadores ? 'aria-current="page"' : '' ?>>Indicadores</a>
+            <a href="admin.php"><i class="fas fa-user-shield" aria-hidden="true"></i> Administrador</a>
         </nav>
         <div class="app-tools">
             <?php if (!$vistaIndicadores): ?><time class="app-clock" id="reloj"></time><?php endif; ?>
@@ -602,7 +615,7 @@
     <div id="startupOverlay" class="startup-overlay" style="display:none;">
         <div class="startup-overlay-content">
             <h2>Control de Llamadas Aficenter</h2>
-            <p>Toca la pantalla para activar el sonido de la alerta ARL en este TV.</p>
+            <p>Toca la pantalla para activar el sonido de la alerta (ARL o 7 llamadas en espera) en este TV.</p>
         </div>
     </div>
     <audio id="startupSound" src="sounds/llamado.mp3" preload="auto" playsinline></audio>
@@ -610,7 +623,6 @@
         <source src="sounds/llamado.mp3" type="audio/mpeg">
         <source src="sounds/llamado.wav" type="audio/wav">
     </audio>
-    <header class="operation-heading"><h2>Operación en vivo</h2></header>
     <main class="operation">
         <div id="dashboard-container" class="dashboard-container"></div>
         <section class="operation-tables" aria-label="Llamadas en tiempo real">
@@ -638,10 +650,6 @@
             <article class="operation-table">
                 <h3 id="heading-agents">Llamadas por agente</h3>
                 <div class="table-scroll" id="current_call" tabindex="0" aria-labelledby="heading-agents"></div>
-            </article>
-            <article class="operation-table">
-                <h3 id="heading-summary">Resumen de llamadas</h3>
-                <div class="table-scroll" id="report-container" tabindex="0" aria-labelledby="heading-summary"></div>
             </article>
           </div>
         </section>

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/avatares.php';
+
 // Configuración de la base de datos
 $servername = "192.168.1.150";
 $username = "Aficenter";
@@ -185,65 +187,67 @@ try {
     <div class="table-container_1 left">
         <?php
         // Mostrar resultados de la consulta: Llamadas por Agente
-        if ($result_agentes->num_rows > 0) {
+        // Estado de cada agente a partir del texto ESTADO de la consulta:
+        //   'ACTIVO hh:mm:ss' en llamada | 7 espacios: desconectado (desde que salió)
+        //   3 o 6 espacios: disponible (desde la última llamada o desde que entró) | 'COD hh:mm:ss': en pausa
+        $PAUSAS = [
+            'HOL' => 'Hold', 'BAÑ' => 'Baño', 'CAL' => 'Call', 'BDM' => 'Almuerzo', 'PIS2' => 'Piso 2',
+            'PIS3' => 'Piso 3', 'ADM' => 'Admisión', 'RHI' => 'Positiva RHI', 'AXA' => 'AXA',
+            'DRY' => 'Dra. Yamileth', 'DOL' => 'Dolor', 'BOL' => 'Bolívar', 'COL' => 'Colmena',
+            'FAC' => 'Facturación', 'COD' => 'Códigos', 'ADO' => 'A. doble', 'INA' => 'Inasistencia',
+            'PQR' => 'PQR', 'NEU' => 'Neuro', 'ALM' => 'Almuerzo', 'PAC' => 'Pausa activa',
+            'HCL' => 'Historia clínica', 'COP' => 'Copago', 'RAD' => 'Radicación', 'EQU' => 'Equidad',
+            'PRO' => 'Procedimiento', 'RVE' => 'Ruta de verificación', 'LOGUEO' => 'Logueo',
+        ];
+        $corto = fn($t) => preg_replace('/^00:/', '', trim($t));   // 00:02:36 -> 02:36
 
+        $agentes = [];
+        while ($row = $result_agentes->fetch_assoc()) {
+            $e = (string)$row['ESTADO'];
+            $esp = strspn($e, ' ');
+            $largo = false;
+            if (strpos($e, 'ACTIVO') === 0) {
+                $tiempo = trim(substr($e, 6));
+                [$h, $m, $sg] = array_map('intval', explode(':', $tiempo) + [0, 0, 0]);
+                $largo = $h * 3600 + $m * 60 + $sg > 300;
+                $tipo = 'llamada'; $etiqueta = $largo ? 'En llamada +5 min' : 'En llamada'; $ico = 'fa-phone';
+            } elseif ($esp >= 7) {
+                $tiempo = $e; $tipo = 'desconectado'; $etiqueta = 'Desconectado'; $ico = 'fa-user-slash';
+            } elseif ($esp > 0) {
+                $tiempo = $e; $tipo = 'disponible'; $etiqueta = 'Disponible'; $ico = 'fa-user-check';
+            } else {
+                [$cod, $tiempo] = array_pad(explode(' ', trim($e), 2), 2, '');
+                $tipo = 'pausa'; $etiqueta = 'Pausa · ' . ($PAUSAS[$cod] ?? $cod); $ico = 'fa-mug-hot';
+            }
+            $nombre = mb_convert_case(preg_replace('/\s+/', ' ', trim((string)$row['AGENTE'])), MB_CASE_TITLE, 'UTF-8');
+            $agentes[] = $row + compact('tipo', 'etiqueta', 'ico', 'largo', 'nombre') + ['tiempo' => $corto($tiempo)];
+        }
+
+        // Primero los logueados (en llamada, disponibles o en pausa); dentro de cada grupo, los de más llamadas.
+        usort($agentes, fn($x, $y) =>
+            [($x['tipo'] === 'desconectado'), -(int)$x['EXITOSAS'], $x['nombre']]
+            <=> [($y['tipo'] === 'desconectado'), -(int)$y['EXITOSAS'], $y['nombre']]);
+
+        if ($agentes) {
             echo "<table class='table-call_agent'><thead>
                         <tr>
                             <th>Ext</th>
                             <th>Agente</th>
                             <th>Exitosas</th>
-                            <th>No Marcó Motivo</th>
+                            <th>Sin motivo</th>
                             <th>Estado</th>
                         </tr></thead><tbody>";
 
-            while ($row = $result_agentes->fetch_assoc()) {
-                // Obtener el estado actual
-                $estado_actual = $row['ESTADO'];
-
-                // Procesar el estado según su prefijo
-                if (strpos($estado_actual, 'ACTIVO') === 0) {
-                    // Extraer el tiempo sin el prefijo "ACTIVO"
-                    $tiempo_str = trim(str_replace("ACTIVO", "", $estado_actual));
-                    
-                    // Convertir el tiempo (formato HH:MM:SS) a segundos
-                    list($horas, $minutos, $segundos) = explode(":", $tiempo_str);
-                    $total_segundos = ($horas * 3600) + ($minutos * 60) + $segundos;
-                    
-                    // Definir el ícono base para el estado activo
-                    $icono = $tiempo_str . ' <i class="fas fa-phone" style="color: #00b300;"></i>';
-                    
-                    // Si el tiempo supera 5 minutos (300 segundos), se resalta y se muestra la alerta
-                    if ($total_segundos > 300) {
-                        $icono = '<span class="alertaSound" style="background-color: rgb(236, 22, 14); border: 2px solid #8B4513; padding: 2px; color: rgb(212, 212, 212);">'
-                               . $tiempo_str 
-                               . ' <i class="fas fa-phone" style="color: #00b300;"></i> '
-                               . '<span style="color: #000000; font-weight:bold;">¡Alerta: Más de 5 min!</span>'
-                               . '</span>';
-                    }
-                } else if (strpos($estado_actual, '     ') === 0) {
-                    // Estado de deslogueado (5 espacios al inicio)
-                    $tiempo = trim($estado_actual);
-                    $icono = $tiempo . ' <i class="fas fa-user-slash" style="color: red;"></i>';
-                } else if (strpos($estado_actual, '   ') === 0) {
-                    // Estado en espera (3 espacios al inicio)
-                    $tiempo = trim($estado_actual);
-                    $icono = $tiempo . ' <i class="fas fa-user" style="color: aqua;"></i>';
-                } else if (strpos($estado_actual, '       ') === 0) {
-                    // Estado en espera (7 espacios al inicio)
-                    $tiempo = trim($estado_actual);
-                    $icono = $tiempo . ' <i class="fas fa-user" style="color: orange;"></i>';
-                } else {
-                    // Otros estados (por ejemplo, break u otro)
-                    $tiempo = trim($estado_actual);
-                    $icono = $tiempo . ' <i class="fa-solid fa-business-time" style="color: DarkOrange;"></i>';
-                }
-
-                echo "<tr>
-                            <td>" . $row['EXT'] . "</td>
-                            <td>" . $row['AGENTE'] . "</td>
-                            <td>" . $row['EXITOSAS'] . "</td>
-                            <td>" . $row['NO_MARCO_MOTIVO'] . "</td>
-                            <td>" . $icono . "</td>
+            foreach ($agentes as $a) {
+                $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+                $sinMotivo = (int)$a['NO_MARCO_MOTIVO'];
+                echo "<tr class='fila-{$a['tipo']}'>
+                            <td>{$h($a['EXT'])}</td>
+                            <td><span class='agente'>" . avatar_img($a['EXT']) . "<span>{$h($a['nombre'])}</span></span></td>
+                            <td>{$h($a['EXITOSAS'])}</td>
+                            <td" . ($sinMotivo > 0 ? " class='sin-motivo'" : '') . ">{$sinMotivo}</td>
+                            <td><span class='estado estado-{$a['tipo']}" . ($a['largo'] ? ' estado-largo' : '') . "'>"
+                              . "<i class='fas {$a['ico']}'></i><b>{$h($a['etiqueta'])}</b><span class='estado-t'>{$h($a['tiempo'])}</span></span></td>
                         </tr>";
             }
             echo "</tbody></table>";

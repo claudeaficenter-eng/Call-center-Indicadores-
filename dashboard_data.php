@@ -7,6 +7,7 @@ $dbname = "call_center";
 const OBJETIVO = 90;      // % de llamadas atendidas que se busca en el día
 const ALERTA_ESPERA = 5;  // a partir de aquí la tarjeta En espera se pone en rojo
 const ESPERA_OK = 60;     // segundos: por debajo, verde
+const ALARMA_ESPERA = 7; // llamadas en espera (de cualquier entidad) desde las que suena la alarma del TV
 const ESPERA_MAL = 120;   // segundos: desde aquí, rojo (en medio, naranja)
 
 function mmss($seg) {
@@ -131,7 +132,7 @@ try {
         <div class="kpi-grid">
 
             <!-- En espera: semáforo -->
-            <div class="kpi-card <?= $espera > ALERTA_ESPERA ? 'kpi-alerta' : '' ?>">
+            <div class="kpi-card <?= $espera > ALERTA_ESPERA ? 'kpi-alerta' : '' ?>" data-alerta-total="<?= $espera ?>" data-alarma-desde="<?= ALARMA_ESPERA ?>">
                 <div class="kpi-head">
                     <span class="kpi-label">En espera</span>
                     <span class="kpi-pill pill-<?= $sem ?>"><?= $sem_txt ?></span>
@@ -280,6 +281,12 @@ try {
                 <strong class="txt-<?= $espera_ult === null ? 'success' : $tono_esp($espera_ult) ?>"><?= $espera_ult === null ? '—' : mmss($espera_ult) ?></strong>
                 · meta &lt; <?= mmss(ESPERA_OK) ?>
             </div>
+        </div>
+
+        <!-- Resumen por cola (debajo de Tiempos de espera) -->
+        <div class="kpi-card kpi-resumen">
+            <div class="kpi-head"><span class="kpi-label">Resumen por cola</span></div>
+            <?php require __DIR__ . '/report_data.php'; ?>
         </div>
         </div>
     </div>

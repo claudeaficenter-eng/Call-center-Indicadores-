@@ -1,0 +1,6 @@
+# Datos que genera el servidor: avisos manuales y registros de prueba
+notificaciones/datos/*.sqlite
+notificaciones/datos/*.log
+
+# Archivos de Windows
+Thumbs.db

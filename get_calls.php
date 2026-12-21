@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/avatares.php';
 header('Content-Type: application/json; charset=utf-8');
 
 $servername = "192.168.1.150";
@@ -24,6 +25,7 @@ try {
             ELSE c.name 
         END AS Cola,
         b.name AS Agente,
+        b.number AS Ext,
         TIME(a.datetime_init) AS Hora_Inicio,
         SEC_TO_TIME(TIMESTAMPDIFF(SECOND, a.datetime_init, NOW())) AS Tiempo,
         a.callerid as NroEntrante
@@ -45,6 +47,8 @@ try {
     $calls = [];
     if ($result_llamadas_curso->num_rows > 0) {
         while ($row = $result_llamadas_curso->fetch_assoc()) {
+            $row['Agente'] = mb_convert_case(preg_replace('/\s+/', ' ', trim((string)$row['Agente'])), MB_CASE_TITLE, 'UTF-8');
+            $row['Avatar'] = avatar_url($row['Ext']);
             $calls[] = $row;
         }
     }
