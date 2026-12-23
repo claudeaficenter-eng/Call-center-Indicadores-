@@ -6,8 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $vistaIndicadores ? "Indicadores" : "En vivo" ?> | Call Center Aficenter</title>
-    <link rel="stylesheet" href="assets/css/styles.css">
-    <link rel="stylesheet" href="assets/css/tailadmin-dashboard.css">
+    <link rel="stylesheet" href="assets/css/styles.css?v=<?= filemtime(__DIR__ . "/assets/css/styles.css") ?>">
+    <link rel="stylesheet" href="assets/css/tailadmin-dashboard.css?v=<?= filemtime(__DIR__ . "/assets/css/tailadmin-dashboard.css") ?>">
     <!-- Enlace al archivo CSS externo -->
     <?php if (!$vistaIndicadores): ?><script src="https://code.jquery.com/jquery-3.6.0.min.js"></script><?php endif; ?>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@
     </header>
     <?php if ($vistaIndicadores): ?>
     <?php require __DIR__ . "/kpi-panel.php"; ?>
-    <script type="module" src="assets/js/kpi.js"></script>
+    <script type="module" src="assets/js/kpi.js?v=<?= filemtime(__DIR__ . "/assets/js/kpi.js") ?>"></script>
     <?php else: ?>
     <div id="startupOverlay" class="startup-overlay" style="display:none;">
         <div class="startup-overlay-content">
@@ -660,7 +660,7 @@
         </section>
     </main>
 
-    <script src="assets/js/script.js"></script>
+    <script src="assets/js/script.js?v=<?= filemtime(__DIR__ . "/assets/js/script.js") ?>"></script>
     <script>
         // Atención presencial (turnos de admisiones en GCI): pendientes por piso y gestores apoyando.
         function updatePresencial() {

@@ -102,8 +102,8 @@ if (isset($_GET['equipos'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administrador | Call Center Aficenter</title>
-    <link rel="stylesheet" href="assets/css/styles.css">
-    <link rel="stylesheet" href="assets/css/tailadmin-dashboard.css">
+    <link rel="stylesheet" href="assets/css/styles.css?v=<?= filemtime(__DIR__ . "/assets/css/styles.css") ?>">
+    <link rel="stylesheet" href="assets/css/tailadmin-dashboard.css?v=<?= filemtime(__DIR__ . "/assets/css/tailadmin-dashboard.css") ?>">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/x-icon" href="assets/img/Afi.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
