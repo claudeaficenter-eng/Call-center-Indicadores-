@@ -1,0 +1,200 @@
+<?php
+// Panel de administrador: enviar avisos manuales a los PC de los gestores del piloto.
+// Los avisos se guardan en SQLite (storage/avisos.sqlite); los recoge aviso_agente.ps1.
+// Sin login por decisión del piloto: cualquiera en la red que abra esta página puede enviar avisos.
+require __DIR__ . '/../src/Modules/Notifications/config.php';
+require __DIR__ . '/../src/Modules/Notifications/avisos_db.php';
+
+const MAX_MENSAJE = 250;
+$e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+$error = null;
+
+try {
+    $db = avisosDb($AVISOS_DB);
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $para = (string)($_POST['agente'] ?? '');
+        $mensaje = trim((string)($_POST['mensaje'] ?? ''));
+        if ($para !== 'todos' && !isset($AGENTES[$para])) {
+            $error = 'Elige a quién enviar el aviso.';
+        } elseif ($mensaje === '' || mb_strlen($mensaje) > MAX_MENSAJE) {
+            $error = 'Escribe un mensaje de 1 a ' . MAX_MENSAJE . ' caracteres.';
+        } else {
+            $db->prepare('INSERT INTO avisos (agente, mensaje, creado_en) VALUES (?, ?, ?)')
+               ->execute([$para === 'todos' ? null : $para, $mensaje, date('Y-m-d H:i:s')]);
+            header('Location: admin.php?enviado=' . urlencode($para));   // evita reenvío al recargar
+            exit;
+        }
+    }
+
+    $recientes = $db->query('SELECT agente, mensaje, creado_en FROM avisos ORDER BY id DESC LIMIT 20')->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $ex) {
+    error_log('admin.php: ' . $ex->getMessage());
+    $error = 'No se pudo abrir la base de avisos. Revisa que PHP tenga activo pdo_sqlite y que la carpeta storage permita escribir.';
+    $recientes = [];
+}
+
+$nombre = fn($num) => $num === null ? 'Todos' : ($AGENTES[$num]['nombre'] ?? $num);
+$enviado = $_GET['enviado'] ?? null;
+
+// Equipos: cada PC con el programa de avisos llama al servidor cada ~10 s; aquí se ve su último contacto.
+// También salen los PC asignados en config.php que nunca se han conectado.
+const EN_LINEA_SEG = 30;
+function equiposHtml(?PDO $db, array $AGENTES, callable $e): string
+{
+    $gestor = [];   // nombre de PC en minúsculas => "Nombre · ext"
+    foreach ($AGENTES as $num => $a) {
+        if ($a['pc'] !== '') $gestor[strtolower($a['pc'])] = $a['nombre'] . ' · ' . $num;
+    }
+    $filas = $db ? $db->query('SELECT pc, ip, usuario, visto_en FROM equipos ORDER BY visto_en DESC')->fetchAll(PDO::FETCH_ASSOC) : [];
+    $vistos = array_map(fn($f) => strtolower($f['pc']), $filas);
+    foreach ($AGENTES as $a) {
+        if ($a['pc'] !== '' && !in_array(strtolower($a['pc']), $vistos, true)) {
+            $filas[] = ['pc' => $a['pc'], 'ip' => null, 'usuario' => null, 'visto_en' => null];
+        }
+    }
+
+    $enLinea = 0;
+    $html = '';
+    foreach ($filas as $f) {
+        $seg = $f['visto_en'] ? time() - strtotime($f['visto_en']) : null;
+        if ($seg !== null && $seg <= EN_LINEA_SEG) {
+            $enLinea++;
+            [$clase, $icono, $estado] = ['estado-llamada', 'fa-circle-check', 'En línea'];
+        } elseif ($seg !== null) {
+            [$clase, $icono, $estado] = ['estado-pausa', 'fa-plug-circle-xmark', 'Sin señal'];
+        } else {
+            [$clase, $icono, $estado] = ['estado-desconectado', 'fa-circle-question', 'Nunca conectado'];
+        }
+        $cuando = match (true) {
+            $seg === null => '—',
+            $seg < 60 => "hace $seg s",
+            $seg < 3600 => 'hace ' . intdiv($seg, 60) . ' min',
+            substr($f['visto_en'], 0, 10) === date('Y-m-d') => 'hoy ' . substr($f['visto_en'], 11, 5),
+            default => substr($f['visto_en'], 0, 16),
+        };
+        $quien = $gestor[strtolower($f['pc'])] ?? null;
+        $html .= '<tr' . ($seg === null || $seg > EN_LINEA_SEG ? ' class="fila-desconectado"' : '') . '>'
+            . "<td><span class='estado $clase'><i class='fas $icono'></i><b>$estado</b></span></td>"
+            . '<td><b>' . $e($f['pc']) . '</b></td>'
+            . '<td>' . ($quien ? $e($quien) : '<span class="admin-sin">Sin asignar</span>') . '</td>'
+            . '<td>' . $e($f['usuario'] ?? '—') . '</td>'
+            . '<td>' . $e($f['ip'] ?? '—') . '</td>'
+            . '<td>' . $e($cuando) . '</td></tr>';
+    }
+    if ($html === '') {
+        $html = '<tr><td colspan="6">Ningún PC se ha conectado todavía.</td></tr>';
+    }
+    return '<h3>Equipos <span class="admin-cuenta">' . $enLinea . ' en línea de ' . count($filas) . '</span></h3>'
+        . '<div class="table-scroll"><table><thead><tr><th>Estado</th><th>PC</th><th>Gestor</th><th>Usuario de Windows</th><th>IP</th><th>Último contacto</th></tr></thead>'
+        . '<tbody>' . $html . '</tbody></table></div>';
+}
+
+// La página pide solo esta parte cada 10 s para refrescar la lista sin recargar el formulario.
+if (isset($_GET['equipos'])) {
+    echo equiposHtml($db ?? null, $AGENTES, $e);
+    exit;
+}
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador | Call Center Aficenter</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/tailadmin-dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="assets/img/Afi.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header class="app-nav">
+        <div class="app-brand">
+            <img src="assets/img/Icono_callcenter.png" alt="">
+            <span>Call Center Aficenter</span>
+        </div>
+        <nav class="app-links" aria-label="Vista del call center">
+            <a href="index.php">En vivo</a>
+            <a href="index.php?vista=indicadores">Indicadores</a>
+            <a href="admin.php" aria-current="page"><i class="fas fa-user-shield" aria-hidden="true"></i> Administrador</a>
+        </nav>
+    </header>
+
+    <main class="analytics admin">
+        <header class="analytics-header">
+            <div>
+                <h2>Avisos a los gestores</h2>
+                <p>El mensaje le llega como notificación de Windows al PC del gestor en unos 10 segundos.</p>
+            </div>
+        </header>
+
+        <?php if ($error): ?>
+            <p class="admin-msg admin-error" role="alert"><i class="fas fa-circle-exclamation"></i> <?= $e($error) ?></p>
+        <?php elseif ($enviado !== null): ?>
+            <p class="admin-msg admin-ok" role="status"><i class="fas fa-circle-check"></i> Aviso enviado a <?= $e($enviado === 'todos' ? 'todos' : $nombre($enviado)) ?>.</p>
+        <?php endif; ?>
+
+        <section class="kpi-card operation-table admin-equipos" id="equipos" aria-live="polite">
+            <?= equiposHtml($db ?? null, $AGENTES, $e) ?>
+        </section>
+
+        <div class="admin-grid">
+            <form method="post" class="kpi-card admin-form">
+                <label>Para
+                    <select name="agente" required>
+                        <option value="todos">Todos los gestores</option>
+                        <?php foreach ($AGENTES as $num => $a): ?>
+                            <option value="<?= $e($num) ?>" <?= ($_POST['agente'] ?? '') === (string)$num ? 'selected' : '' ?>>
+                                <?= $e($a['nombre']) ?> · <?= $e($num) ?><?= $a['pc'] === '' ? ' (sin PC configurado)' : '' ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label>Mensaje
+                    <textarea name="mensaje" rows="4" maxlength="<?= MAX_MENSAJE ?>" required
+                              placeholder="Ej.: Hay muchas llamadas en cola, por favor conéctate"><?= $e($error ? ($_POST['mensaje'] ?? '') : '') ?></textarea>
+                </label>
+                <div class="admin-rapidos" aria-label="Mensajes rápidos">
+                    <?php foreach (['Hay llamadas en cola, conéctate por favor 📞', 'Sal de la pausa y ponte disponible', 'Revisa tu correo, te envié información'] as $txt): ?>
+                        <button type="button" class="admin-chip" data-texto="<?= $e($txt) ?>"><?= $e($txt) ?></button>
+                    <?php endforeach; ?>
+                </div>
+                <button class="primary-button" type="submit"><i class="fas fa-paper-plane"></i> Enviar aviso</button>
+            </form>
+
+            <section class="kpi-card admin-historial">
+                <h3>Últimos avisos enviados</h3>
+                <?php if (!$recientes): ?>
+                    <p>Todavía no se ha enviado ningún aviso.</p>
+                <?php else: ?>
+                    <ul>
+                        <?php foreach ($recientes as $r): ?>
+                            <li>
+                                <span class="admin-para"><?= $e($nombre($r['agente'])) ?></span>
+                                <span class="admin-texto"><?= $e($r['mensaje']) ?></span>
+                                <time><?= $e(substr($r['creado_en'], 0, 10) === date('Y-m-d') ? substr($r['creado_en'], 11, 5) : substr($r['creado_en'], 0, 16)) ?></time>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Mensajes rápidos: rellenan el campo de texto.
+        document.querySelectorAll('.admin-chip').forEach(b => b.addEventListener('click', () => {
+            const campo = document.querySelector('textarea[name="mensaje"]');
+            campo.value = b.dataset.texto;
+            campo.focus();
+        }));
+
+        // Lista de equipos: se refresca sola cada 10 s.
+        setInterval(() => fetch('admin.php?equipos=1', { cache: 'no-store' })
+            .then(r => r.ok ? r.text() : Promise.reject())
+            .then(html => { document.getElementById('equipos').innerHTML = html; })
+            .catch(() => {}), 10000);
+    </script>
+</body>
+</html>

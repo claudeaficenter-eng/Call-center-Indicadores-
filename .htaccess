@@ -1,0 +1,10 @@
+# El navegador solo ve public/ (páginas y assets) y api/ (lo que piden las páginas).
+# src/, storage/ y .env nunca se sirven.
+RewriteEngine On
+RewriteRule ^(api|public|AgendamientoGCI)/ - [L]
+RewriteRule ^(.*)$ public/$1 [L]
+
+# Por si mod_rewrite estuviera apagado: los archivos ocultos (.env, .git) tampoco salen.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
