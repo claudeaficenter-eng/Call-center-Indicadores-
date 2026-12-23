@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 155 155">
+<circle cx="77.5" cy="77.5" r="76.7" fill="#F4E6E1"/>
+<clipPath id="c"><circle cx="77.5" cy="77.5" r="76.7"/></clipPath>
+<g clip-path="url(#c)" fill="#B9A9A4"><circle cx="77.5" cy="62" r="27"/><ellipse cx="77.5" cy="150" rx="52" ry="46"/></g>
+</svg>
