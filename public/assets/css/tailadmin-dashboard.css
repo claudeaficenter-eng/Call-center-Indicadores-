@@ -330,24 +330,19 @@ body::before { display: none; }
 #callsTable :is(th, td) { padding-top: 6px; padding-bottom: 6px; }
 #callsTable td:has(.agente) { padding-top: 3px; padding-bottom: 3px; }
 
-/* Atención presencial: pendientes por piso (turnos de admisiones GCI) */
-.presencial h3 { display: flex; align-items: center; gap: 10px; }
-.presencial h3 a { margin-left: auto; color: var(--ta-suave); font-size: 13px; }
-.presencial-total { font-size: 13px; font-weight: 500; color: var(--ta-suave); }
-.presencial-pisos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; padding: 0 16px; }
-.presencial .piso { display: grid; align-content: center; gap: 4px; padding: 14px 16px; border: 1px solid; border-radius: 12px; }
-.presencial .piso :is(.piso-nombre, b, .piso-det) { color: inherit; }
-.presencial .piso-nombre { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .9; }
-.presencial .piso b { font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
-.presencial .piso-det { font-size: 13px; font-weight: 600; }
-.presencial { display: flex; flex-direction: column; }
-.presencial-pisos { flex: 1; padding-bottom: 16px; }
-.presencial-gestores:empty { display: none; }
-.presencial-gestores { margin: 0; padding: 0 16px 14px; font-size: 13px; color: var(--ta-suave); }
-.presencial-gestores b { color: var(--ta-texto); }
+/* Atención presencial: cuadrito con el total sin atender (rojo con más de 5) */
+.presencial {
+    display: grid; align-content: center; justify-items: center; gap: 4px; padding: 14px 18px;
+    background: var(--ta-card); border: 1px solid var(--ta-borde); border-radius: 14px;
+    color: var(--ta-texto); text-decoration: none; text-align: center;
+}
+.presencial-titulo, .presencial-det { font-size: 13px; color: var(--ta-suave); }
+.presencial b { font-size: clamp(30px, 3vw, 44px); line-height: 1; font-variant-numeric: tabular-nums; }
+.presencial-alerta { background: var(--ta-error); border-color: var(--ta-error); animation: estado-pulso 1.2s ease-in-out infinite; }
+.presencial-alerta :is(.presencial-titulo, .presencial-det, b) { color: #fff; }
 
-/* Atención presencial al lado de Llamadas por hora: la columna principal se parte en dos solo en esa fila */
-.operation { grid-template-columns: minmax(0, 1fr) minmax(400px, 32%) minmax(235px, 18%); }
+/* Atención presencial al lado de Llamadas por hora: solo el ancho que necesita */
+.operation { grid-template-columns: minmax(0, 1fr) auto minmax(235px, 18%); }
 .operation .kpi-grid { grid-area: 1 / 1 / auto / span 2; }
 .operation .kpi-horas { grid-area: 2 / 1; align-self: stretch; }
 .operation .presencial { grid-area: 2 / 2; align-self: stretch; }

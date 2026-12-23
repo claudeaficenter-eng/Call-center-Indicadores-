@@ -624,12 +624,11 @@
     </audio>
     <main class="operation">
         <div id="dashboard-container" class="dashboard-container"></div>
-        <article class="operation-table presencial" aria-labelledby="heading-presencial">
-                <h3 id="heading-presencial">Atención presencial <span class="presencial-total" id="presencialTotal"></span>
-                    <a href="http://192.168.1.58/gci/admisiones/visualizar_turnos_public.php" target="_blank" rel="noopener" aria-label="Abrir turnos de admisiones"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></h3>
-                <div class="presencial-pisos" id="presencialPisos"></div>
-                <p class="presencial-gestores" id="presencialGestores"></p>
-            </article>
+        <a class="presencial" id="presencial" href="http://192.168.1.58/gci/admisiones/visualizar_turnos_public.php" target="_blank" rel="noopener" aria-live="polite">
+            <span class="presencial-titulo">Presencial</span>
+            <b id="presencialTotal">–</b>
+            <span class="presencial-det">sin atender</span>
+        </a>
         <section class="operation-tables" aria-label="Llamadas en tiempo real">
           <div class="tabla-col">
             <article class="operation-table">
@@ -662,23 +661,15 @@
 
     <script src="assets/js/script.js?v=<?= filemtime(__DIR__ . "/assets/js/script.js") ?>"></script>
     <script>
-        // Atención presencial (turnos de admisiones en GCI): pendientes por piso y gestores apoyando.
+        // Atención presencial (turnos de admisiones en GCI): total sin atender de los 3 pisos; rojo con más de 5.
         function updatePresencial() {
+            const caja = document.getElementById('presencial'), total = document.getElementById('presencialTotal');
             fetch('api/scheduling/presencial.php', { cache: 'no-store' }).then(r => r.json()).then(d => {
-                const pisos = document.getElementById('presencialPisos'), gest = document.getElementById('presencialGestores');
-                if (d.error) { pisos.innerHTML = ''; gest.textContent = 'Sin conexión con los turnos de admisiones'; return; }
-                const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-                document.getElementById('presencialTotal').textContent = d.total ? `${d.total} sin atender` : 'al día';
-                pisos.innerHTML = d.pisos.map(p => `
-                    <div class="piso ${p.apoyo ? 'estado-largo' : p.pendientes ? 'estado-pausa' : 'estado-llamada'}">
-                        <span class="piso-nombre">${esc(p.piso)}</span>
-                        <b>${p.pendientes}</b>
-                        <span class="piso-det">${p.apoyo ? '<i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Necesita apoyo' : p.pendientes ? `Más antiguo: ${p.max_min} min` : 'Sin pendientes'}</span>
-                    </div>`).join('');
-                gest.innerHTML = d.gestores.length
-                    ? '<i class="fas fa-user-check" aria-hidden="true"></i> Apoyando: ' + d.gestores.map(g => `<b>${esc(g.nombre)}</b> (${esc(g.piso)})`).join(', ')
-                    : '';   // sin gestores apoyando no se muestra nada (más alto para los pisos)
-            }).catch(() => { document.getElementById('presencialGestores').textContent = 'Sin conexión con los turnos de admisiones'; });
+                if (d.error) throw d.error;
+                total.textContent = d.total;
+                caja.classList.toggle('presencial-alerta', d.alerta);
+                caja.title = d.pisos.map(p => `${p.piso}: ${p.pendientes}`).join(' · ');
+            }).catch(() => { total.textContent = '–'; caja.classList.remove('presencial-alerta'); caja.title = 'Sin conexión con los turnos de admisiones'; });
         }
         updatePresencial();
         setInterval(updatePresencial, 30000);

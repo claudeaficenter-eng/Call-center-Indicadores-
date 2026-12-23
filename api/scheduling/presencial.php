@@ -32,13 +32,12 @@ foreach ($filas as $f) {
         $gestores[] = ['nombre' => $GESTORES_GCI[strtolower($f['admisiona'])], 'piso' => $piso];
     }
 }
-foreach ($pisos as &$p) $p['apoyo'] = $p['pendientes'] >= $PRESENCIAL_APOYO_PENDIENTES || ($p['pendientes'] && $p['max_min'] >= $PRESENCIAL_APOYO_MIN);
-unset($p);
 if (empty($pisos['Sin piso']['pendientes'])) unset($pisos['Sin piso']);
 
 echo json_encode([
     'pisos' => array_values($pisos),
-    'total' => array_sum(array_column($pisos, 'pendientes')),
+    'total' => $total = array_sum(array_column($pisos, 'pendientes')),
+    'alerta' => $total > $PRESENCIAL_ALERTA,
     'gestores' => $gestores,
     'pagina' => $TURNOS_PAGINA,
 ], JSON_UNESCAPED_UNICODE);
