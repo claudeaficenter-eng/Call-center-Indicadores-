@@ -255,7 +255,8 @@ function Invoke-Consulta {
 
     foreach ($m in @($r.avisos)) {
         if (-not $m) { continue }
-        [void](Show-Aviso 'Mensaje de coordinación' $m.detalle $m.mensaje $r.url 'manual')
+        $tipo = if ($m.tipo -in 'cola', 'pico', 'manual') { $m.tipo } else { 'manual' }   # color elegido en el panel
+        [void](Show-Aviso 'Mensaje de coordinación' $m.detalle $m.mensaje $r.url $tipo)
         $script:ultimoId = [Math]::Max($script:ultimoId, [int]$m.id)
         Write-Log "Mensaje manual $($m.id) mostrado"
     }

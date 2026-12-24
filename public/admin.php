@@ -8,6 +8,8 @@ require_once __DIR__ . '/../src/Config/database.php';
 require_once __DIR__ . '/../src/Modules/Calls/avatares.php';
 
 const MAX_MENSAJE = 250;
+// Colores de tarjeta que se pueden elegir (los mismos de los avisos automáticos).
+const COLORES = ['manual' => 'Verde · informativo', 'pico' => 'Azul · recordatorio', 'cola' => 'Rosado · urgente'];
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $error = null;
 
@@ -17,19 +19,22 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $para = (string)($_POST['agente'] ?? '');
         $mensaje = trim((string)($_POST['mensaje'] ?? ''));
+        $tipo = (string)($_POST['tipo'] ?? 'manual');
         if ($para !== 'todos' && !isset($AGENTES[$para])) {
             $error = 'Elige a quién enviar el aviso.';
+        } elseif (!isset(COLORES[$tipo])) {
+            $error = 'Elige el color de la tarjeta.';
         } elseif ($mensaje === '' || mb_strlen($mensaje) > MAX_MENSAJE) {
             $error = 'Escribe un mensaje de 1 a ' . MAX_MENSAJE . ' caracteres.';
         } else {
-            $db->prepare('INSERT INTO avisos (agente, mensaje, creado_en) VALUES (?, ?, ?)')
-               ->execute([$para === 'todos' ? null : $para, $mensaje, date('Y-m-d H:i:s')]);
+            $db->prepare('INSERT INTO avisos (agente, mensaje, creado_en, tipo) VALUES (?, ?, ?, ?)')
+               ->execute([$para === 'todos' ? null : $para, $mensaje, date('Y-m-d H:i:s'), $tipo]);
             header('Location: admin.php?enviado=' . urlencode($para));   // evita reenvío al recargar
             exit;
         }
     }
 
-    $recientes = $db->query('SELECT agente, mensaje, creado_en FROM avisos ORDER BY id DESC LIMIT 20')->fetchAll(PDO::FETCH_ASSOC);
+    $recientes = $db->query('SELECT agente, mensaje, creado_en, tipo FROM avisos ORDER BY id DESC LIMIT 20')->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $ex) {
     error_log('admin.php: ' . $ex->getMessage());
     $error = 'No se pudo abrir la base de avisos. Revisa que PHP tenga activo pdo_sqlite y que la carpeta storage permita escribir.';
@@ -173,6 +178,16 @@ if (isset($_GET['equipos'])) {
                     <textarea name="mensaje" rows="4" maxlength="<?= MAX_MENSAJE ?>" required
                               placeholder="Ej.: Hay muchas llamadas en cola, por favor conéctate"><?= $e($error ? ($_POST['mensaje'] ?? '') : '') ?></textarea>
                 </label>
+                <fieldset class="admin-colores">
+                    <legend>Color de la tarjeta</legend>
+                    <?php $color = $_POST['tipo'] ?? 'manual'; ?>
+                    <?php foreach (COLORES as $valor => $texto): ?>
+                        <label class="admin-color admin-color-<?= $valor ?>">
+                            <input type="radio" name="tipo" value="<?= $valor ?>" <?= $color === $valor ? 'checked' : '' ?>>
+                            <span class="admin-color-punto" aria-hidden="true"></span> <?= $e($texto) ?>
+                        </label>
+                    <?php endforeach; ?>
+                </fieldset>
                 <div class="admin-rapidos" aria-label="Mensajes rápidos">
                     <?php foreach (['Hay llamadas en cola, conéctate por favor 📞', 'Sal de la pausa y ponte disponible', 'Revisa tu correo, te envié información'] as $txt): ?>
                         <button type="button" class="admin-chip" data-texto="<?= $e($txt) ?>"><?= $e($txt) ?></button>
@@ -190,7 +205,7 @@ if (isset($_GET['equipos'])) {
                         <?php foreach ($recientes as $r): ?>
                             <li>
                                 <?= $r['agente'] === null ? '<span class="admin-gestor"><span class="avatar admin-todos"><i class="fas fa-users" aria-hidden="true"></i></span><span><b>Todos</b></span></span>' : $persona($r['agente']) ?>
-                                <span class="admin-texto"><?= $e($r['mensaje']) ?></span>
+                                <span class="admin-texto"><span class="admin-color-punto admin-color-<?= $e($r['tipo']) ?>" title="<?= $e(COLORES[$r['tipo']] ?? '') ?>"></span> <?= $e($r['mensaje']) ?></span>
                                 <time><?= $e(substr($r['creado_en'], 0, 10) === date('Y-m-d') ? substr($r['creado_en'], 11, 5) : substr($r['creado_en'], 0, 16)) ?></time>
                             </li>
                         <?php endforeach; ?>

@@ -15,6 +15,10 @@ function avisosDb(string $ruta): PDO
         mensaje   TEXT NOT NULL,
         creado_en TEXT NOT NULL
     )');
+    // Color de la tarjeta elegido en el panel (manual = verde, pico = azul, cola = rosado). Bases viejas: se agrega.
+    if (!in_array('tipo', array_column($db->query('PRAGMA table_info(avisos)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true)) {
+        $db->exec("ALTER TABLE avisos ADD COLUMN tipo TEXT NOT NULL DEFAULT 'manual'");
+    }
     // Último contacto de cada PC con el programa de avisos (se actualiza cada ~10 s).
     $db->exec('CREATE TABLE IF NOT EXISTS equipos (
         pc       TEXT PRIMARY KEY COLLATE NOCASE,

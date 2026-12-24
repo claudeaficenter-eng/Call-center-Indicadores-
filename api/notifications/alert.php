@@ -126,12 +126,13 @@ try {
     if (isset($_GET['pc']) || isset($_GET['agente'])) {
         try {
             $marcas = implode(',', array_fill(0, count($pedidos), '?'));
-            $q = avisosDb($AVISOS_DB)->prepare("SELECT id, agente, mensaje, creado_en FROM avisos
+            $q = avisosDb($AVISOS_DB)->prepare("SELECT id, agente, mensaje, creado_en, tipo FROM avisos
                 WHERE id > ? AND creado_en >= ? AND (agente IS NULL OR agente IN ($marcas)) ORDER BY id");
             $q->execute([(int)($_GET['ultimo'] ?? 0), date('Y-m-d H:i:s', time() - 60 * $AVISOS_VIGENCIA_MIN), ...array_map('strval', $pedidos)]);
             foreach ($q as $a) {
                 $avisos[] = [
                     'id' => (int)$a['id'],
+                    'tipo' => $a['tipo'],   // color elegido en el panel
                     'titulo' => '📢 Mensaje de coordinación',
                     'mensaje' => $a['mensaje'],
                     'detalle' => 'Enviado a las ' . substr($a['creado_en'], 11, 5) . ($a['agente'] === null ? ' · para todos' : ''),

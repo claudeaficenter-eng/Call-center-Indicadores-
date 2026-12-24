@@ -372,3 +372,15 @@ body::before { display: none; }
 .admin-historial li .admin-gestor { margin-right: 0; }
 .admin-historial li .admin-gestor small { display: none; }
 .admin-historial li { grid-template-columns: 190px 1fr auto; align-items: center; }
+
+/* Administrador: color de la tarjeta (igual que en el programa de avisos) */
+.admin-colores { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-colores legend { color: #d0d5dd; font-size: 13px; margin-bottom: 6px; padding: 0; }
+.admin-color { display: inline-flex !important; grid-auto-flow: column; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--ta-borde); border-radius: 999px; cursor: pointer; color: var(--ta-texto) !important; position: relative; }
+.admin-color input { position: absolute; opacity: 0; pointer-events: none; }
+.admin-color:has(input:focus-visible) { outline: 2px solid var(--ta-brand); outline-offset: 2px; }
+.admin-color-punto { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--c); vertical-align: middle; }
+.admin-color-manual { --c: #4ADE9A; }
+.admin-color-pico { --c: #6C8CFF; }
+.admin-color-cola { --c: #F0708F; }
+.admin-color:has(input:checked) { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
