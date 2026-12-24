@@ -4,7 +4,7 @@
 # por si se cierra, una tarea programada lo vuelve a abrir cada 5 minutos (ver instalar.bat).
 #
 # Pruebas:
-#   aviso_agente.ps1 -Prueba urgente        muestra una tarjeta de ejemplo (urgente | manual)
+#   aviso_agente.ps1 -Prueba cola           muestra una tarjeta de ejemplo (cola | pico | manual)
 #   aviso_agente.ps1 -Agente 1106 -Simular 7 -UnaVez   consulta una vez y muestra la respuesta
 
 param(
@@ -14,7 +14,7 @@ param(
     [int]$CadaSegundos = 10,
     [int]$RepetirMinutos = 2,
     [switch]$UnaVez,
-    [ValidateSet('', 'urgente', 'manual')]
+    [ValidateSet('', 'cola', 'pico', 'manual', 'urgente')]
     [string]$Prueba = '',
     [string]$Captura = ''          # con -Prueba: guarda la tarjeta como PNG en vez de mostrarla
 )
@@ -44,47 +44,44 @@ function Write-Log($texto) {
 # Tarjeta del aviso
 # ---------------------------------------------------------------------------------------------
 
-# tipo urgente: llamadas en espera y el gestor sin loguear. tipo manual: mensaje del coordinador.
+# cola: llamadas en espera y el gestor sin loguear. pico: se acerca una hora pico. manual: mensaje del coordinador.
+# Tarjeta oscura con un brillo del color del tipo en la esquina (urgente = nombre anterior de cola).
 $Estilos = @{
-    urgente = @{ Acento = '#D92D20'; Suave = '#FEE4E2'; Icono = [char]0xE717 }   # teléfono
-    manual  = @{ Acento = '#4F46E5'; Suave = '#E0E7FF'; Icono = [char]0xE715 }   # sobre
+    cola    = @{ Acento = '#F0708F'; Icono = [char]0xE717 }   # rosado, teléfono
+    pico    = @{ Acento = '#6C8CFF'; Icono = [char]0xE823 }   # azul, reloj
+    manual  = @{ Acento = '#4ADE9A'; Icono = [char]0xE8BD }   # verde, mensaje
 }
-
-function Get-Logo {
-    $local = Join-Path $Carpeta 'Afi.png'
-    if (Test-Path $local) { return New-Object Windows.Media.Imaging.BitmapImage ([uri]$local) }
-    return $null
-}
+$Estilos.urgente = $Estilos.cola
 
 # Quita emojis del inicio y del final: la tarjeta ya lleva su ícono.
 function Limpiar($t) { if ($t) { ("$t" -replace '^[^\p{L}\p{N}]+', '' -replace '[\s\p{So}\p{Cs}]+$', '').Trim() } else { '' } }
 
-function New-Tarjeta($encabezado, $meta, $mensaje, $link, $tipo) {
+function New-Tarjeta($titulo, $meta, $mensaje, $link, $tipo) {
     $s = $Estilos[$tipo]
+    $a = $s.Acento.TrimStart('#')
     $e = [System.Security.SecurityElement]
     [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Aviso Call Center" Width="600" SizeToContent="Height"
+        Title="Aviso Call Center" Width="620" SizeToContent="Height"
         WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" Topmost="True" ShowInTaskbar="True" ResizeMode="NoResize"
         FontFamily="Segoe UI Variable Text, Segoe UI">
   <Window.Resources>
-    <Style x:Key="Pildora" TargetType="Button">
+    <Style x:Key="Boton" TargetType="Button">
       <Setter Property="FontSize" Value="15"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="White"/>
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Margin" Value="0,0,12,0"/>
+      <Setter Property="Margin" Value="0,0,14,0"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Fondo" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="1.5" CornerRadius="22" Padding="24,10">
+            <Border x:Name="Fondo" Background="#2C2D33" CornerRadius="6" Padding="30,11">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fondo" Property="Opacity" Value="0.82"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Fondo" Property="Opacity" Value="0.65"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fondo" Property="Background" Value="#3A3B42"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Fondo" Property="Background" Value="#24252A"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -104,59 +101,57 @@ function New-Tarjeta($encabezado, $meta, $mensaje, $link, $tipo) {
     </EventTrigger>
   </Window.Triggers>
 
-  <Grid x:Name="Raiz" Opacity="0">
+  <Grid x:Name="Raiz" Opacity="0" Margin="30">
     <Grid.RenderTransform><TranslateTransform x:Name="Desliza"/></Grid.RenderTransform>
+    <Border CornerRadius="16" Background="#1E1F24" BorderThickness="1.2">
+      <Border.BorderBrush>
+        <LinearGradientBrush StartPoint="1,0" EndPoint="0,1">
+          <GradientStop Color="#CC$a" Offset="0"/><GradientStop Color="#22FFFFFF" Offset="0.45"/><GradientStop Color="#14FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
+      </Border.BorderBrush>
+      <Border.Effect><DropShadowEffect Color="Black" BlurRadius="34" ShadowDepth="10" Direction="270" Opacity="0.45"/></Border.Effect>
+      <Grid>
+        <!-- Brillo del color del aviso desde la esquina superior derecha -->
+        <Border CornerRadius="16">
+          <Border.Background>
+            <RadialGradientBrush Center="1,0" GradientOrigin="1,0" RadiusX="0.75" RadiusY="1.25">
+              <GradientStop Color="#99$a" Offset="0"/><GradientStop Color="#33$a" Offset="0.45"/><GradientStop Color="#00$a" Offset="1"/>
+            </RadialGradientBrush>
+          </Border.Background>
+        </Border>
 
-    <!-- Tarjeta -->
-    <Border Margin="30,34,34,34" CornerRadius="20" Background="White">
-      <Border.Effect><DropShadowEffect Color="#1B1F3B" BlurRadius="40" ShadowDepth="10" Direction="270" Opacity="0.18"/></Border.Effect>
-      <StackPanel Margin="30,28,30,28">
-        <!-- Encabezado: logo y título -->
-        <DockPanel Margin="0,0,40,0">
-          <Image x:Name="Logo" DockPanel.Dock="Left" Height="26" Margin="0,0,12,0" VerticalAlignment="Center"/>
-          <TextBlock Text="$($e::Escape($encabezado))" FontSize="21" FontWeight="SemiBold" Foreground="#1B1F3B"
-                     TextWrapping="Wrap" VerticalAlignment="Center"/>
-        </DockPanel>
+        <Button x:Name="Cerrar" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,16,0" Cursor="Hand" ToolTip="Cerrar"
+                Background="Transparent" BorderThickness="0" Foreground="#D0D3DA">
+          <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent" Padding="6"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+          <TextBlock Text="$([char]0xE711)" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/>
+        </Button>
 
-        <!-- Cuerpo: ícono en recuadro suave y texto -->
-        <Grid Margin="0,22,0,0">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
-          </Grid.ColumnDefinitions>
-          <Border Width="64" Height="64" CornerRadius="14" Background="$($s.Suave)" VerticalAlignment="Top">
-            <TextBlock Text="$($s.Icono)" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="28"
+        <Grid Margin="34,34,40,32">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Border Width="46" Height="46" CornerRadius="23" BorderBrush="$($s.Acento)" BorderThickness="2.5" VerticalAlignment="Center" Margin="0,0,26,0">
+            <TextBlock Text="$($s.Icono)" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20"
                        Foreground="$($s.Acento)" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
-          <StackPanel Grid.Column="1" Margin="18,2,0,0">
-            <TextBlock x:Name="Meta" Text="$($e::Escape($meta))" FontSize="13" FontWeight="SemiBold" Foreground="#1B1F3B" TextWrapping="Wrap"/>
-            <TextBlock Text="$($e::Escape($mensaje))" FontSize="18" Foreground="#1B1F3B" TextWrapping="Wrap" Margin="0,6,0,0" LineHeight="26"/>
+          <StackPanel Grid.Column="1">
+            <TextBlock Text="$($e::Escape($titulo))" FontSize="22" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" Margin="0,0,24,0"/>
+            <TextBlock Text="$($e::Escape($mensaje))" FontSize="17" Foreground="#D0D3DA" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="25"/>
+            <TextBlock x:Name="Meta" Text="$($e::Escape($meta))" FontSize="13" Foreground="#8B90A0" TextWrapping="Wrap" Margin="0,6,0,0"/>
             <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
-              <Button x:Name="Abrir" Style="{StaticResource Pildora}" Content="Abrir Issabel"
-                      Background="$($s.Acento)" BorderBrush="$($s.Acento)" Foreground="White"/>
-              <Button x:Name="Cerrar" Style="{StaticResource Pildora}" Content="Entendido"
-                      Background="White" BorderBrush="#1B1F3B" Foreground="#1B1F3B"/>
+              <Button x:Name="Abrir" Style="{StaticResource Boton}" Content="Abrir Issabel"/>
+              <Button x:Name="Entendido" Style="{StaticResource Boton}" Content="Entendido"/>
             </StackPanel>
           </StackPanel>
         </Grid>
-      </StackPanel>
-    </Border>
-
-    <!-- Campana en la esquina -->
-    <Border Width="58" Height="58" CornerRadius="29" Background="#13154A" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0">
-      <Border.Effect><DropShadowEffect Color="#13154A" BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.3"/></Border.Effect>
-      <TextBlock Text="$([char]0xEA8F)" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24" Foreground="White"
-                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Grid>
     </Border>
   </Grid>
 </Window>
 "@
     $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
     if (-not $meta) { $win.FindName('Meta').Visibility = 'Collapsed' }
-    $logo = Get-Logo
-    if ($logo) { $win.FindName('Logo').Source = $logo } else { $win.FindName('Logo').Visibility = 'Collapsed' }
 
     $win.FindName('Cerrar').Add_Click({ $win.Close() }.GetNewClosure())
+    $win.FindName('Entendido').Add_Click({ $win.Close() }.GetNewClosure())
     $win.FindName('Abrir').Add_Click({ try { Start-Process $link } catch { }; $win.Close() }.GetNewClosure())
     $win.Add_MouseLeftButtonDown({ try { $win.DragMove() } catch { } }.GetNewClosure())
     $win.Add_KeyDown({ if ($_.Key -eq 'Escape') { $win.Close() } }.GetNewClosure())
@@ -166,7 +161,7 @@ function New-Tarjeta($encabezado, $meta, $mensaje, $link, $tipo) {
 
 function Show-Tarjeta($encabezado, $meta, $mensaje, $link, $tipo) {
     $win = New-Tarjeta $encabezado $meta $mensaje $link $tipo
-    $sonido = if ($tipo -eq 'urgente') { "$env:windir\Media\Alarm01.wav" } else { "$env:windir\Media\Windows Notify System Generic.wav" }
+    $sonido = if ($tipo -ne 'manual') { "$env:windir\Media\Alarm01.wav" } else { "$env:windir\Media\Windows Notify System Generic.wav" }
     if (Test-Path $sonido) { try { (New-Object Media.SoundPlayer $sonido).Play() } catch { } }
     $win.Show()
     return $win
@@ -195,7 +190,9 @@ function Show-Aviso($encabezado, $meta, $mensaje, $link, $tipo) {
 # ---------------------------------------------------------------------------------------------
 if ($Prueba) {
     $ej = @{
-        urgente = @('7 llamadas en espera', 'La más antigua lleva 3 min esperando', 'Karen, logueate en Issabel')
+        cola    = @('7 llamadas en espera', 'La más antigua lleva 3 min esperando', 'Módulo 3, logueate en Issabel')
+        urgente = @('7 llamadas en espera', 'La más antigua lleva 3 min esperando', 'Módulo 3, logueate en Issabel')
+        pico    = @('Hora pico a las 8:00 am', 'Empieza en 2 min', 'Módulo 3, se acerca la hora pico: logueate en Issabel')
         manual  = @('Mensaje de coordinación', 'Enviado a las 10:30 · para todos', 'Hay muchas llamadas en cola, por favor conéctate')
     }[$Prueba]
     $win = New-Tarjeta $ej[0] $ej[1] $ej[2] 'https://192.168.1.150' $Prueba
@@ -267,7 +264,8 @@ function Invoke-Consulta {
     $abierta = $script:tarjetaAuto -and $script:tarjetaAuto.IsVisible
     if ($yo) {
         if (-not $abierta -and ((Get-Date) - $script:ultimoAuto).TotalMinutes -ge $RepetirMinutos) {
-            $script:tarjetaAuto = Show-Aviso (Limpiar $yo.titulo) $yo.detalle (Limpiar $yo.mensaje) $r.url 'urgente'
+            $tipo = if ($yo.tipo -in 'cola', 'pico') { $yo.tipo } else { 'cola' }   # servidor viejo sin "tipo": cola
+            $script:tarjetaAuto = Show-Aviso (Limpiar $yo.titulo) $yo.detalle (Limpiar $yo.mensaje) $r.url $tipo
             $script:ultimoAuto = Get-Date
             Write-Log "Aviso automático: $($yo.titulo)"
         }

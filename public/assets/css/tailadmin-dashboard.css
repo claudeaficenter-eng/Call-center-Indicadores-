@@ -352,3 +352,23 @@ body::before { display: none; }
     .operation { grid-template-columns: minmax(0, 1fr); }
     .operation .kpi-grid, .operation .kpi-lateral, .operation .kpi-horas, .operation .presencial, .operation-tables { grid-area: auto; }
 }
+
+/* Administrador: gestores con su foto (destinatarios, historial y equipos) */
+.admin-gestor { display: inline-flex; align-items: center; gap: 10px; min-width: 0; margin-right: 14px; }
+.admin-gestor .avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; }
+.admin-gestor b { display: block; color: var(--ta-texto); font-weight: 600; font-size: 13px; line-height: 1.25; }
+.admin-gestor small { display: block; color: var(--ta-suave); font-size: 12px; }
+.admin-todos { display: grid; place-items: center; background: rgba(70, 95, 255, .18); color: #8098f9; font-size: 15px; }
+.admin-destinos { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.admin-destinos legend { color: #d0d5dd; font-size: 13px; margin-bottom: 6px; padding: 0; }
+.admin-destino { display: flex !important; align-items: center; padding: 8px 10px; border: 1px solid var(--ta-borde); border-radius: 12px; cursor: pointer; position: relative; }
+.admin-destino:hover { border-color: #475467; }
+.admin-destino input { position: absolute; opacity: 0; pointer-events: none; }
+.admin-destino:has(input:checked) { border-color: var(--ta-brand); background: rgba(70, 95, 255, .12); }
+.admin-destino:has(input:focus-visible) { outline: 2px solid var(--ta-brand); outline-offset: 2px; }
+.admin-sin-pc { opacity: .55; }
+.admin-form { flex: 1.4 1 520px; }
+.admin-historial { flex: 1 1 360px; }
+.admin-historial li .admin-gestor { margin-right: 0; }
+.admin-historial li .admin-gestor small { display: none; }
+.admin-historial li { grid-template-columns: 190px 1fr auto; align-items: center; }

@@ -4,6 +4,8 @@
 // Sin login por decisión del piloto: cualquiera en la red que abra esta página puede enviar avisos.
 require __DIR__ . '/../src/Modules/Notifications/config.php';
 require __DIR__ . '/../src/Modules/Notifications/avisos_db.php';
+require_once __DIR__ . '/../src/Config/database.php';
+require_once __DIR__ . '/../src/Modules/Calls/avatares.php';
 
 const MAX_MENSAJE = 250;
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
@@ -34,17 +36,33 @@ try {
     $recientes = [];
 }
 
-$nombre = fn($num) => $num === null ? 'Todos' : ($AGENTES[$num]['nombre'] ?? $num);
+// Nombre completo de cada extensión, desde Issabel (solo lectura). Si Issabel no responde, se usa el de config.php.
+$nombresIssabel = [];
+try {
+    $issabel = db();
+    $issabel->set_charset('utf8');
+    $lista = implode(',', array_map(fn($n) => "'" . $issabel->real_escape_string((string)$n) . "'", array_keys($AGENTES)));
+    foreach ($issabel->query("SELECT number, name FROM agent WHERE estatus = 'A' AND number IN ($lista)") as $r) {
+        $nombresIssabel[$r['number']] = mb_convert_case(preg_replace('/\s+/', ' ', trim((string)$r['name'])), MB_CASE_TITLE, 'UTF-8');   // igual que en el tablero
+    }
+} catch (Throwable $ex) {
+    error_log('admin.php nombres Issabel: ' . $ex->getMessage());
+}
+$nombre = fn($num) => $num === null ? 'Todos' : ($nombresIssabel[$num] ?? $AGENTES[$num]['nombre'] ?? $num);
+// Foto + nombre + "Módulo · extensión" de un gestor.
+$persona = fn($num) => '<span class="admin-gestor"><img class="avatar" src="' . $e(avatar_url((string)$num)) . '" alt="">'
+    . '<span><b>' . $e($nombre((string)$num)) . '</b><small>'
+    . $e(str_starts_with($AGENTES[$num]['nombre'] ?? '', 'Módulo') ? $AGENTES[$num]['nombre'] . ' · ' . $num : 'Ext. ' . $num) . '</small></span></span>';
 $enviado = $_GET['enviado'] ?? null;
 
 // Equipos: cada PC con el programa de avisos llama al servidor cada ~10 s; aquí se ve su último contacto.
 // También salen los PC asignados en config.php que nunca se han conectado.
 const EN_LINEA_SEG = 30;
-function equiposHtml(?PDO $db, array $AGENTES, callable $e): string
+function equiposHtml(?PDO $db, array $AGENTES, callable $e, callable $persona): string
 {
-    $gestor = [];   // nombre de PC en minúsculas => "Nombre · ext"
+    $gestor = [];   // nombre de PC en minúsculas => extensiones asignadas (un PC puede ser compartido)
     foreach ($AGENTES as $num => $a) {
-        if ($a['pc'] !== '') $gestor[strtolower($a['pc'])] = $a['nombre'] . ' · ' . $num;
+        if ($a['pc'] !== '') $gestor[strtolower($a['pc'])][] = $num;
     }
     $filas = $db ? $db->query('SELECT pc, ip, usuario, visto_en FROM equipos ORDER BY visto_en DESC')->fetchAll(PDO::FETCH_ASSOC) : [];
     $vistos = array_map(fn($f) => strtolower($f['pc']), $filas);
@@ -62,7 +80,7 @@ function equiposHtml(?PDO $db, array $AGENTES, callable $e): string
             $enLinea++;
             [$clase, $icono, $estado] = ['estado-llamada', 'fa-circle-check', 'En línea'];
         } elseif ($seg !== null) {
-            [$clase, $icono, $estado] = ['estado-pausa', 'fa-plug-circle-xmark', 'Sin señal'];
+            [$clase, $icono, $estado] = ['estado-pausa', 'fa-plug', 'Sin señal'];
         } else {
             [$clase, $icono, $estado] = ['estado-desconectado', 'fa-circle-question', 'Nunca conectado'];
         }
@@ -77,7 +95,7 @@ function equiposHtml(?PDO $db, array $AGENTES, callable $e): string
         $html .= '<tr' . ($seg === null || $seg > EN_LINEA_SEG ? ' class="fila-desconectado"' : '') . '>'
             . "<td><span class='estado $clase'><i class='fas $icono'></i><b>$estado</b></span></td>"
             . '<td><b>' . $e($f['pc']) . '</b></td>'
-            . '<td>' . ($quien ? $e($quien) : '<span class="admin-sin">Sin asignar</span>') . '</td>'
+            . '<td>' . ($quien ? implode('', array_map($persona, $quien)) : '<span class="admin-sin">Sin asignar</span>') . '</td>'
             . '<td>' . $e($f['usuario'] ?? '—') . '</td>'
             . '<td>' . $e($f['ip'] ?? '—') . '</td>'
             . '<td>' . $e($cuando) . '</td></tr>';
@@ -92,7 +110,7 @@ function equiposHtml(?PDO $db, array $AGENTES, callable $e): string
 
 // La página pide solo esta parte cada 10 s para refrescar la lista sin recargar el formulario.
 if (isset($_GET['equipos'])) {
-    echo equiposHtml($db ?? null, $AGENTES, $e);
+    echo equiposHtml($db ?? null, $AGENTES, $e, $persona);
     exit;
 }
 ?>
@@ -135,22 +153,22 @@ if (isset($_GET['equipos'])) {
             <p class="admin-msg admin-ok" role="status"><i class="fas fa-circle-check"></i> Aviso enviado a <?= $e($enviado === 'todos' ? 'todos' : $nombre($enviado)) ?>.</p>
         <?php endif; ?>
 
-        <section class="kpi-card operation-table admin-equipos" id="equipos" aria-live="polite">
-            <?= equiposHtml($db ?? null, $AGENTES, $e) ?>
-        </section>
-
         <div class="admin-grid">
             <form method="post" class="kpi-card admin-form">
-                <label>Para
-                    <select name="agente" required>
-                        <option value="todos">Todos los gestores</option>
-                        <?php foreach ($AGENTES as $num => $a): ?>
-                            <option value="<?= $e($num) ?>" <?= ($_POST['agente'] ?? '') === (string)$num ? 'selected' : '' ?>>
-                                <?= $e($a['nombre']) ?> · <?= $e($num) ?><?= $a['pc'] === '' ? ' (sin PC configurado)' : '' ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </label>
+                <fieldset class="admin-destinos">
+                    <legend>Para</legend>
+                    <?php $elegido = $_POST['agente'] ?? 'todos'; ?>
+                    <label class="admin-destino">
+                        <input type="radio" name="agente" value="todos" <?= $elegido === 'todos' ? 'checked' : '' ?> required>
+                        <span class="admin-gestor"><span class="avatar admin-todos"><i class="fas fa-users" aria-hidden="true"></i></span><span><b>Todos</b><small>los gestores</small></span></span>
+                    </label>
+                    <?php foreach ($AGENTES as $num => $a): ?>
+                        <label class="admin-destino<?= $a['pc'] === '' ? ' admin-sin-pc' : '' ?>" title="<?= $a['pc'] === '' ? 'Sin PC configurado' : $e($a['pc']) ?>">
+                            <input type="radio" name="agente" value="<?= $e($num) ?>" <?= $elegido === (string)$num ? 'checked' : '' ?>>
+                            <?= $persona($num) ?>
+                        </label>
+                    <?php endforeach; ?>
+                </fieldset>
                 <label>Mensaje
                     <textarea name="mensaje" rows="4" maxlength="<?= MAX_MENSAJE ?>" required
                               placeholder="Ej.: Hay muchas llamadas en cola, por favor conéctate"><?= $e($error ? ($_POST['mensaje'] ?? '') : '') ?></textarea>
@@ -171,7 +189,7 @@ if (isset($_GET['equipos'])) {
                     <ul>
                         <?php foreach ($recientes as $r): ?>
                             <li>
-                                <span class="admin-para"><?= $e($nombre($r['agente'])) ?></span>
+                                <?= $r['agente'] === null ? '<span class="admin-gestor"><span class="avatar admin-todos"><i class="fas fa-users" aria-hidden="true"></i></span><span><b>Todos</b></span></span>' : $persona($r['agente']) ?>
                                 <span class="admin-texto"><?= $e($r['mensaje']) ?></span>
                                 <time><?= $e(substr($r['creado_en'], 0, 10) === date('Y-m-d') ? substr($r['creado_en'], 11, 5) : substr($r['creado_en'], 0, 16)) ?></time>
                             </li>
@@ -180,6 +198,10 @@ if (isset($_GET['equipos'])) {
                 <?php endif; ?>
             </section>
         </div>
+
+        <section class="kpi-card operation-table admin-equipos" id="equipos" aria-live="polite">
+            <?= equiposHtml($db ?? null, $AGENTES, $e, $persona) ?>
+        </section>
     </main>
 
     <script>

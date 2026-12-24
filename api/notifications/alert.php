@@ -85,12 +85,14 @@ try {
         // Solo a los que no están logueados (los que están en pausa no reciben aviso automático).
         $notificar = ($nivel > 0 || $pico) && $estado === 'deslogueado';
 
-        $titulo = $mensaje = $detalle = null;
+        $titulo = $mensaje = $detalle = $tipo = null;
         if ($notificar && $nivel > 0) {   // la cola llena manda sobre la hora pico
+            $tipo = 'cola';
             $titulo = "🚨 $espera llamadas en espera";
             $mensaje = "{$cfg['nombre']}, logueate en Issabel 📞";
             $detalle = $maxMin < 1 ? 'Acaban de entrar' : "La más antigua lleva $maxMin min esperando";
         } elseif ($notificar) {
+            $tipo = 'pico';
             $hora12 = date('g:i a', strtotime($pico['hora']));
             $titulo = "⏰ Hora pico a las $hora12";
             $mensaje = "{$cfg['nombre']}, se acerca la hora pico: logueate en Issabel 📞";
@@ -104,6 +106,7 @@ try {
             'pausa' => $r['pausa'],
             'pausa_min' => $r['pausa_min'] === null ? null : (int)$r['pausa_min'],
             'notificar' => $notificar,
+            'tipo' => $tipo,   // cola | pico: el PC elige color e ícono
             'titulo' => $titulo,
             'mensaje' => $mensaje,
             'detalle' => $detalle,
@@ -112,7 +115,7 @@ try {
 
     // Un módulo (PC) ya está atendido si cualquiera de sus agentes está logueado: no se le avisa.
     if (isset($_GET['pc']) && array_filter($salida, fn($a) => $a['estado'] !== 'deslogueado')) {
-        foreach ($salida as &$a) { $a['notificar'] = false; $a['titulo'] = $a['mensaje'] = $a['detalle'] = null; }
+        foreach ($salida as &$a) { $a['notificar'] = false; $a['tipo'] = $a['titulo'] = $a['mensaje'] = $a['detalle'] = null; }
         unset($a);
     }
 
