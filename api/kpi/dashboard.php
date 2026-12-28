@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../src/Config/database.php';
+require_once __DIR__ . '/../../src/Modules/Kpi/alarma_prueba.php';
 
 const OBJETIVO = 90;      // % de llamadas atendidas que se busca en el día
 const ALERTA_ESPERA = 5;  // a partir de aquí la tarjeta En espera se pone en rojo
@@ -129,7 +130,7 @@ try {
         <div class="kpi-grid">
 
             <!-- En espera: semáforo -->
-            <div class="kpi-card <?= $espera > ALERTA_ESPERA ? 'kpi-alerta' : '' ?>" data-alerta-total="<?= $espera ?>" data-alarma-desde="<?= ALARMA_ESPERA ?>">
+            <div class="kpi-card <?= $espera > ALERTA_ESPERA ? 'kpi-alerta' : '' ?>" data-alerta-total="<?= $espera ?>" data-alarma-desde="<?= ALARMA_ESPERA ?>" data-alarma-prueba="<?= alarmaPruebaActiva() ? 1 : 0 ?>">
                 <div class="kpi-head">
                     <span class="kpi-label">En espera</span>
                     <span class="kpi-pill pill-<?= $sem ?>"><?= $sem_txt ?></span>

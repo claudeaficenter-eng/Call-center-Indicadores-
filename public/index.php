@@ -289,8 +289,10 @@
                 // Para probar la alarma sin esperar la cola: index.php?prueba_alarma=1 (suena desde 1 llamada en espera).
                 const pruebaAlarma = parseInt(new URLSearchParams(location.search).get('prueba_alarma'), 10);
                 if (pruebaAlarma > 0) { totalDesde = pruebaAlarma; }
-                const shouldStartAlert = arlCount > ARL_ALERT_START_THRESHOLD || totalCount >= totalDesde;
-                const shouldStopAlert = arlCount <= ARL_ALERT_STOP_THRESHOLD && totalCount < totalDesde;
+                // Alarma de prueba encendida desde el panel de administrador.
+                const pruebaRemota = totalBox && totalBox.getAttribute('data-alarma-prueba') === '1';
+                const shouldStartAlert = pruebaRemota || arlCount > ARL_ALERT_START_THRESHOLD || totalCount >= totalDesde;
+                const shouldStopAlert = !pruebaRemota && arlCount <= ARL_ALERT_STOP_THRESHOLD && totalCount < totalDesde;
 
                 if (shouldStartAlert) {
                     // Cada segundo: si debe sonar y no está sonando (p. ej. se habilitó el sonido después

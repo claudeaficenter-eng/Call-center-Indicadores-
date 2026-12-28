@@ -6,6 +6,7 @@ require __DIR__ . '/../src/Modules/Notifications/config.php';
 require __DIR__ . '/../src/Modules/Notifications/avisos_db.php';
 require_once __DIR__ . '/../src/Config/database.php';
 require_once __DIR__ . '/../src/Modules/Calls/avatares.php';
+require_once __DIR__ . '/../src/Modules/Kpi/alarma_prueba.php';
 
 const MAX_MENSAJE = 250;
 // Colores de tarjeta que se pueden elegir (los mismos de los avisos automáticos).
@@ -15,6 +16,13 @@ $error = null;
 
 try {
     $db = avisosDb($AVISOS_DB);
+
+    // Botón "Probar alarma del TV": prende o apaga la alarma de prueba (la lee el tablero cada segundo).
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['alarma'])) {
+        alarmaPruebaCambiar($_POST['alarma'] === 'prender');
+        header('Location: admin.php');
+        exit;
+    }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $para = (string)($_POST['agente'] ?? '');
@@ -150,6 +158,15 @@ if (isset($_GET['equipos'])) {
                 <h2>Avisos a los gestores</h2>
                 <p>El mensaje le llega como notificación de Windows al PC del gestor en unos 10 segundos.</p>
             </div>
+            <?php $alarmaOn = alarmaPruebaActiva(); ?>
+            <form method="post" class="admin-alarma">
+                <button type="submit" name="alarma" value="<?= $alarmaOn ? 'apagar' : 'prender' ?>"
+                        class="primary-button<?= $alarmaOn ? ' admin-alarma-on' : '' ?>" aria-pressed="<?= $alarmaOn ? 'true' : 'false' ?>">
+                    <i class="fas <?= $alarmaOn ? 'fa-volume-xmark' : 'fa-volume-high' ?>" aria-hidden="true"></i>
+                    <?= $alarmaOn ? 'Detener alarma del TV' : 'Probar alarma del TV' ?>
+                </button>
+                <small><?= $alarmaOn ? 'Sonando en el TV · se apaga sola a los 5 min' : 'Suena en el TV del tablero en 1–2 segundos' ?></small>
+            </form>
         </header>
 
         <?php if ($error): ?>

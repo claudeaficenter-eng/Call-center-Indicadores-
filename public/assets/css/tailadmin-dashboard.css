@@ -384,3 +384,8 @@ body::before { display: none; }
 .admin-color-pico { --c: #6C8CFF; }
 .admin-color-cola { --c: #F0708F; }
 .admin-color:has(input:checked) { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+
+/* Administrador: botón de alarma de prueba del TV */
+.admin-alarma { display: grid; justify-items: end; gap: 4px; }
+.admin-alarma small { color: var(--ta-suave); font-size: 12px; }
+.admin-alarma-on { background: var(--ta-error) !important; animation: estado-pulso 1.2s ease-in-out infinite; }
