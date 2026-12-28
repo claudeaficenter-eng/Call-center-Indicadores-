@@ -237,6 +237,9 @@
 
                 isArlAlertPlaying = true;
                 pendingArlAlert = false;
+                // El sonido dura ~1 s: lo repite el propio navegador. El TV LG no deja volver a darle play()
+                // desde el código al terminar, así que sin loop solo sonaba el primer segundo.
+                alertAudio.loop = true;
                 alertAudio.currentTime = 0;
                 alertAudio.play()
                     .then(function () {
@@ -302,6 +305,12 @@
                 if (shouldStopAlert) {
                     arlAlertActive = false;
                     pendingArlAlert = false;
+                    const alertAudio = document.getElementById('arlAlertSound');
+                    if (isArlAlertPlaying && alertAudio) {   // con loop no llega "ended": hay que pararlo
+                        alertAudio.pause();
+                        alertAudio.currentTime = 0;
+                        isArlAlertPlaying = false;
+                    }
                 }
             }
 
