@@ -1,0 +1,9 @@
+# Datos de acceso a la BD (copia .env.example como .env)
+.env
+
+# Datos que genera el servidor: avisos manuales y registros
+storage/*
+!storage/.htaccess
+
+# Archivos de Windows
+Thumbs.db
